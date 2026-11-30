@@ -1,0 +1,43 @@
+group,arm,step,stage,criterion,criterion_name,kind,n_before,n_removed,n_after,n_meeting_source
+main,exposed,0,Source population,source,Patients in the source data,source,38453,0,38453,38453
+main,exposed,1,Eligibility,adult,Age 18 or older at index date,inclusion,38453,1104,37349,36658
+main,exposed,2,Eligibility,type_2_diabetes,Type 2 diabetes diagnosis before index date,inclusion,37349,13767,23582,23413
+main,exposed,3,Eligibility,lookback,At least 365 days of data before index date,inclusion,23582,1772,21810,33336
+main,exposed,4,Clinical exclusions,type_1_diabetes,Type 1 diabetes,exclusion,21810,1137,20673,1923
+main,exposed,5,Clinical exclusions,pregnancy,Pregnancy in the year before index date,exclusion,20673,103,20570,570
+main,exposed,6,Clinical exclusions,end_stage_kidney_disease,End-stage kidney disease,exclusion,20570,164,20406,1178
+main,exposed,7,Clinical exclusions,prior_use,Prior use of the study drug class,exclusion,20406,9074,11332,20530
+main,exposed,8,Follow-up and matching,min_follow_up,"At least 1,000 days of follow-up possible",inclusion,11332,2478,8854,29816
+main,exposed,9,Follow-up and matching,index_date,Valid index date assigned,inclusion,8854,854,8000,36435
+main,control,0,Source population,source,Patients in the source data,source,76528,0,76528,76528
+main,control,1,Eligibility,adult,Age 18 or older at index date,inclusion,76528,4246,72282,75153
+main,control,2,Eligibility,type_2_diabetes,Type 2 diabetes diagnosis before index date,inclusion,72282,26627,45655,46299
+main,control,3,Eligibility,lookback,At least 365 days of data before index date,inclusion,45655,3640,42015,66574
+main,control,4,Clinical exclusions,type_1_diabetes,Type 1 diabetes,exclusion,42015,2525,39490,3730
+main,control,5,Clinical exclusions,pregnancy,Pregnancy in the year before index date,exclusion,39490,197,39293,1178
+main,control,6,Clinical exclusions,end_stage_kidney_disease,End-stage kidney disease,exclusion,39293,650,38643,2292
+main,control,7,Clinical exclusions,prior_use,Prior use of the study drug class,exclusion,38643,16809,21834,40980
+main,control,8,Follow-up and matching,min_follow_up,"At least 1,000 days of follow-up possible",inclusion,21834,4671,17163,58408
+main,control,9,Follow-up and matching,index_date,Valid index date assigned,inclusion,17163,1163,16000,71725
+cvd,exposed,0,Source population,source,Patients in the source data,source,39049,0,39049,39049
+cvd,exposed,1,Eligibility,adult,Age 18 or older at index date,inclusion,39049,459,38590,38314
+cvd,exposed,2,Eligibility,cardiovascular_disease,Established cardiovascular disease,inclusion,38590,27908,10682,9609
+cvd,exposed,3,Eligibility,type_2_diabetes,Type 2 diabetes diagnosis before index date,inclusion,10682,4251,6431,23509
+cvd,exposed,4,Eligibility,lookback,At least 365 days of data before index date,inclusion,6431,687,5744,35306
+cvd,exposed,5,Clinical exclusions,type_1_diabetes,Type 1 diabetes,exclusion,5744,378,5366,1956
+cvd,exposed,6,Clinical exclusions,pregnancy,Pregnancy in the year before index date,exclusion,5366,27,5339,581
+cvd,exposed,7,Clinical exclusions,end_stage_kidney_disease,End-stage kidney disease,exclusion,5339,152,5187,1155
+cvd,exposed,8,Clinical exclusions,prior_use,Prior use of the study drug class,exclusion,5187,2255,2932,20654
+cvd,exposed,9,Follow-up and matching,min_follow_up,"At least 1,000 days of follow-up possible",inclusion,2932,604,2328,29897
+cvd,exposed,10,Follow-up and matching,index_date,Valid index date assigned,inclusion,2328,128,2200,36149
+cvd,control,0,Source population,source,Patients in the source data,source,54975,0,54975,54975
+cvd,control,1,Eligibility,adult,Age 18 or older at index date,inclusion,54975,1472,53503,51224
+cvd,control,2,Eligibility,cardiovascular_disease,Established cardiovascular disease,inclusion,53503,39011,14492,13953
+cvd,control,3,Eligibility,type_2_diabetes,Type 2 diabetes diagnosis before index date,inclusion,14492,5707,8785,32684
+cvd,control,4,Eligibility,lookback,At least 365 days of data before index date,inclusion,8785,803,7982,48283
+cvd,control,5,Clinical exclusions,type_1_diabetes,Type 1 diabetes,exclusion,7982,128,7854,2711
+cvd,control,6,Clinical exclusions,pregnancy,Pregnancy in the year before index date,exclusion,7854,163,7691,831
+cvd,control,7,Clinical exclusions,end_stage_kidney_disease,End-stage kidney disease,exclusion,7691,230,7461,1672
+cvd,control,8,Clinical exclusions,prior_use,Prior use of the study drug class,exclusion,7461,3257,4204,28261
+cvd,control,9,Follow-up and matching,min_follow_up,"At least 1,000 days of follow-up possible",inclusion,4204,825,3379,41787
+cvd,control,10,Follow-up and matching,index_date,Valid index date assigned,inclusion,3379,279,3100,52054

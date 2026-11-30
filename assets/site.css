@@ -71,3 +71,5 @@ th {
   color: var(--muted); font-weight: 600; padding: 0 16px 6px 0; border-bottom: 1px solid var(--ink); white-space: nowrap;
 }
 td { vertical-align: top; padding: 7px 16px 7px 0; border-bottom: 1px solid var(--line); }
+
+.page-step { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; margin: 0; padding-top: 14px; border-top: 1px solid var(--line); font-size: 14px; }

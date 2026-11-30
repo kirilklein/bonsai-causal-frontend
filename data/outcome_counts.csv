@@ -1,0 +1,771 @@
+outcome,outcome_name,group,arm,n_patients,n_events
+A01AA,Caries prophylactic agents,main,exposed,8000,68
+A01AA,Caries prophylactic agents,main,control,16000,109
+A01AB,Antiinfectives and antiseptics for local oral treatment,main,exposed,8000,52
+A01AB,Antiinfectives and antiseptics for local oral treatment,main,control,16000,52
+A02AD,"Combinations and complexes of aluminium, calcium and magnesium compounds",main,exposed,8000,30
+A02AD,"Combinations and complexes of aluminium, calcium and magnesium compounds",main,control,16000,47
+A02AD,"Combinations and complexes of aluminium, calcium and magnesium compounds",cvd,exposed,2200,12
+A02AD,"Combinations and complexes of aluminium, calcium and magnesium compounds",cvd,control,3100,8
+A02BA,H2-receptor antagonists,main,exposed,8000,86
+A02BA,H2-receptor antagonists,main,control,16000,290
+A02BA,H2-receptor antagonists,cvd,exposed,2200,31
+A02BA,H2-receptor antagonists,cvd,control,3100,56
+A02BC,Proton pump inhibitors,main,exposed,8000,34
+A02BC,Proton pump inhibitors,main,control,16000,71
+A02BX,Other drugs for peptic ulcer and gastro-oesophageal reflux disease,main,exposed,8000,14
+A02BX,Other drugs for peptic ulcer and gastro-oesophageal reflux disease,main,control,16000,48
+A02BX,Other drugs for peptic ulcer and gastro-oesophageal reflux disease,cvd,exposed,2200,6
+A02BX,Other drugs for peptic ulcer and gastro-oesophageal reflux disease,cvd,control,3100,10
+A03AA,"Synthetic anticholinergics, esters with tertiary amino group",main,exposed,8000,892
+A03AA,"Synthetic anticholinergics, esters with tertiary amino group",main,control,16000,2162
+A03AA,"Synthetic anticholinergics, esters with tertiary amino group",cvd,exposed,2200,364
+A03AA,"Synthetic anticholinergics, esters with tertiary amino group",cvd,control,3100,496
+A03FA,Propulsives,main,exposed,8000,30
+A03FA,Propulsives,main,control,16000,116
+A04AA,Serotonin (5HT3) antagonists,main,exposed,8000,29
+A04AA,Serotonin (5HT3) antagonists,main,control,16000,41
+A05AA,Bile acid preparations,main,exposed,8000,252
+A05AA,Bile acid preparations,main,control,16000,191
+A06AB,Contact laxatives,main,exposed,8000,48
+A06AB,Contact laxatives,main,control,16000,171
+A06AC,Bulk-forming laxatives,main,exposed,8000,247
+A06AC,Bulk-forming laxatives,main,control,16000,310
+A06AD,Osmotically acting laxatives,main,exposed,8000,496
+A06AD,Osmotically acting laxatives,main,control,16000,2647
+A06AD,Osmotically acting laxatives,cvd,exposed,2200,190
+A06AD,Osmotically acting laxatives,cvd,control,3100,474
+A07AA,Intestinal antibiotics,main,exposed,8000,344
+A07AA,Intestinal antibiotics,main,control,16000,307
+A07AA,Intestinal antibiotics,cvd,exposed,2200,111
+A07AA,Intestinal antibiotics,cvd,control,3100,62
+A07DA,Antipropulsives,main,exposed,8000,779
+A07DA,Antipropulsives,main,control,16000,475
+A07EA,Corticosteroids acting locally (intestinal),main,exposed,8000,1302
+A07EA,Corticosteroids acting locally (intestinal),main,control,16000,1980
+A07EA,Corticosteroids acting locally (intestinal),cvd,exposed,2200,347
+A07EA,Corticosteroids acting locally (intestinal),cvd,control,3100,407
+A07EC,Aminosalicylic acid and similar agents,main,exposed,8000,949
+A07EC,Aminosalicylic acid and similar agents,main,control,16000,1405
+A07EC,Aminosalicylic acid and similar agents,cvd,exposed,2200,429
+A07EC,Aminosalicylic acid and similar agents,cvd,control,3100,239
+A09AA,Enzyme preparations,main,exposed,8000,563
+A09AA,Enzyme preparations,main,control,16000,893
+A10AB,"Insulins and analogues for injection, fast-acting",main,exposed,8000,4426
+A10AB,"Insulins and analogues for injection, fast-acting",main,control,16000,1906
+A10AB,"Insulins and analogues for injection, fast-acting",cvd,exposed,2200,1388
+A10AB,"Insulins and analogues for injection, fast-acting",cvd,control,3100,321
+A10AC,"Insulins and analogues for injection, intermediate-acting",main,exposed,8000,296
+A10AC,"Insulins and analogues for injection, intermediate-acting",main,control,16000,398
+A10AC,"Insulins and analogues for injection, intermediate-acting",cvd,exposed,2200,118
+A10AC,"Insulins and analogues for injection, intermediate-acting",cvd,control,3100,67
+A10AD,"Insulins and analogues, intermediate- or long-acting combined with fast-acting",main,exposed,8000,309
+A10AD,"Insulins and analogues, intermediate- or long-acting combined with fast-acting",main,control,16000,418
+A10AE,"Insulins and analogues for injection, long-acting",main,exposed,8000,479
+A10AE,"Insulins and analogues for injection, long-acting",main,control,16000,105
+A10AE,"Insulins and analogues for injection, long-acting",cvd,exposed,2200,178
+A10AE,"Insulins and analogues for injection, long-acting",cvd,control,3100,21
+A10BA,Biguanides,main,exposed,8000,996
+A10BA,Biguanides,main,control,16000,240
+A10BA,Biguanides,cvd,exposed,2200,353
+A10BA,Biguanides,cvd,control,3100,52
+A10BB,Sulfonylureas,main,exposed,8000,7200
+A10BB,Sulfonylureas,main,control,16000,2611
+A10BB,Sulfonylureas,cvd,exposed,2200,1980
+A10BB,Sulfonylureas,cvd,control,3100,431
+A10BD,Combinations of oral blood glucose lowering drugs,main,exposed,8000,7200
+A10BD,Combinations of oral blood glucose lowering drugs,main,control,16000,1741
+A10BD,Combinations of oral blood glucose lowering drugs,cvd,exposed,2200,1980
+A10BD,Combinations of oral blood glucose lowering drugs,cvd,control,3100,203
+A10BF,Alpha glucosidase inhibitors,main,exposed,8000,111
+A10BF,Alpha glucosidase inhibitors,main,control,16000,131
+A10BF,Alpha glucosidase inhibitors,cvd,exposed,2200,32
+A10BF,Alpha glucosidase inhibitors,cvd,control,3100,23
+A10BG,Thiazolidinediones,main,exposed,8000,165
+A10BG,Thiazolidinediones,main,control,16000,239
+A10BG,Thiazolidinediones,cvd,exposed,2200,55
+A10BG,Thiazolidinediones,cvd,control,3100,58
+A10BH,Dipeptidyl peptidase 4 (DPP-4) inhibitors,main,exposed,8000,779
+A10BH,Dipeptidyl peptidase 4 (DPP-4) inhibitors,main,control,16000,242
+A10BH,Dipeptidyl peptidase 4 (DPP-4) inhibitors,cvd,exposed,2200,263
+A10BH,Dipeptidyl peptidase 4 (DPP-4) inhibitors,cvd,control,3100,48
+A10BJ,Glucagon-like peptide-1 (GLP-1) analogues,main,exposed,8000,206
+A10BJ,Glucagon-like peptide-1 (GLP-1) analogues,main,control,16000,53
+A10BJ,Glucagon-like peptide-1 (GLP-1) analogues,cvd,exposed,2200,61
+A10BJ,Glucagon-like peptide-1 (GLP-1) analogues,cvd,control,3100,9
+A10BK,Sodium-glucose co-transporter 2 (SGLT2) inhibitors,main,exposed,8000,1374
+A10BK,Sodium-glucose co-transporter 2 (SGLT2) inhibitors,main,control,16000,179
+A10BX,"Other blood glucose lowering drugs, excl. insulins",main,exposed,8000,193
+A10BX,"Other blood glucose lowering drugs, excl. insulins",main,control,16000,410
+A11CC,Vitamin D and analogues,main,exposed,8000,1164
+A11CC,Vitamin D and analogues,main,control,16000,4064
+A11CC,Vitamin D and analogues,cvd,exposed,2200,443
+A11CC,Vitamin D and analogues,cvd,control,3100,686
+A11DA,"Vitamin B1, plain",main,exposed,8000,172
+A11DA,"Vitamin B1, plain",main,control,16000,561
+A11EA,"Vitamin B-complex, plain",main,exposed,8000,56
+A11EA,"Vitamin B-complex, plain",main,control,16000,161
+A11GA,"Ascorbic acid (vitamin C), plain",main,exposed,8000,56
+A11GA,"Ascorbic acid (vitamin C), plain",main,control,16000,31
+A12AA,Calcium,main,exposed,8000,58
+A12AA,Calcium,main,control,16000,90
+A12AX,"Calcium, combinations with vitamin D and/or other drugs",main,exposed,8000,14
+A12AX,"Calcium, combinations with vitamin D and/or other drugs",main,control,16000,40
+A12BA,Potassium,main,exposed,8000,717
+A12BA,Potassium,main,control,16000,1300
+A12CC,Magnesium,main,exposed,8000,304
+A12CC,Magnesium,main,control,16000,536
+A12CC,Magnesium,cvd,exposed,2200,126
+A12CC,Magnesium,cvd,control,3100,94
+B01AA,Vitamin K antagonists,main,exposed,8000,161
+B01AA,Vitamin K antagonists,main,control,16000,236
+B01AA,Vitamin K antagonists,cvd,exposed,2200,42
+B01AA,Vitamin K antagonists,cvd,control,3100,53
+B01AB,Heparin group,main,exposed,8000,27
+B01AB,Heparin group,main,control,16000,68
+B01AB,Heparin group,cvd,exposed,2200,9
+B01AB,Heparin group,cvd,control,3100,13
+B01AC,Platelet aggregation inhibitors excl. heparin,main,exposed,8000,318
+B01AC,Platelet aggregation inhibitors excl. heparin,main,control,16000,242
+B01AC,Platelet aggregation inhibitors excl. heparin,cvd,exposed,2200,75
+B01AC,Platelet aggregation inhibitors excl. heparin,cvd,control,3100,60
+B01AE,Direct thrombin inhibitors,main,exposed,8000,171
+B01AE,Direct thrombin inhibitors,main,control,16000,346
+B01AE,Direct thrombin inhibitors,cvd,exposed,2200,69
+B01AE,Direct thrombin inhibitors,cvd,control,3100,64
+B01AF,Direct factor Xa inhibitors,main,exposed,8000,53
+B01AF,Direct factor Xa inhibitors,main,control,16000,93
+B01AF,Direct factor Xa inhibitors,cvd,exposed,2200,19
+B01AF,Direct factor Xa inhibitors,cvd,control,3100,16
+B02AA,Antifibrinolytic amino acids,main,exposed,8000,383
+B02AA,Antifibrinolytic amino acids,main,control,16000,972
+B03AA,"Iron bivalent, oral preparations",main,exposed,8000,14
+B03AA,"Iron bivalent, oral preparations",main,control,16000,36
+B03AA,"Iron bivalent, oral preparations",cvd,exposed,2200,5
+B03AA,"Iron bivalent, oral preparations",cvd,control,3100,7
+B03AC,"Iron, parenteral preparations",main,exposed,8000,29
+B03AC,"Iron, parenteral preparations",main,control,16000,56
+B03BA,Vitamin B12 (cyanocobalamin and analogues),main,exposed,8000,642
+B03BA,Vitamin B12 (cyanocobalamin and analogues),main,control,16000,1368
+B03BA,Vitamin B12 (cyanocobalamin and analogues),cvd,exposed,2200,276
+B03BA,Vitamin B12 (cyanocobalamin and analogues),cvd,control,3100,238
+B03BB,Folic acid and derivatives,main,exposed,8000,115
+B03BB,Folic acid and derivatives,main,control,16000,426
+B03XA,Other antianemic preparations,main,exposed,8000,497
+B03XA,Other antianemic preparations,main,control,16000,682
+B03XA,Other antianemic preparations,cvd,exposed,2200,142
+B03XA,Other antianemic preparations,cvd,control,3100,135
+B05BA,Solutions for parenteral nutrition,main,exposed,8000,1896
+B05BA,Solutions for parenteral nutrition,main,control,16000,2931
+B05BB,Solutions affecting the electrolyte balance,main,exposed,8000,2331
+B05BB,Solutions affecting the electrolyte balance,main,control,16000,2724
+C01AA,Digitalis glycosides,main,exposed,8000,65
+C01AA,Digitalis glycosides,main,control,16000,103
+C01AA,Digitalis glycosides,cvd,exposed,2200,14
+C01AA,Digitalis glycosides,cvd,control,3100,19
+C01BC,"Antiarrhythmics, class Ic",main,exposed,8000,2169
+C01BC,"Antiarrhythmics, class Ic",main,control,16000,2814
+C01BD,"Antiarrhythmics, class III",main,exposed,8000,307
+C01BD,"Antiarrhythmics, class III",main,control,16000,354
+C01CA,Adrenergic and dopaminergic agents,main,exposed,8000,2714
+C01CA,Adrenergic and dopaminergic agents,main,control,16000,3595
+C01DA,Organic nitrates,main,exposed,8000,102
+C01DA,Organic nitrates,main,control,16000,117
+C01EB,Other cardiac preparations,main,exposed,8000,70
+C01EB,Other cardiac preparations,main,control,16000,72
+C01EB,Other cardiac preparations,cvd,exposed,2200,22
+C01EB,Other cardiac preparations,cvd,control,3100,16
+C02AC,Imidazoline receptor agonists,main,exposed,8000,1819
+C02AC,Imidazoline receptor agonists,main,control,16000,1774
+C02AC,Imidazoline receptor agonists,cvd,exposed,2200,598
+C02AC,Imidazoline receptor agonists,cvd,control,3100,342
+C02CA,Alpha-adrenoreceptor antagonists (antihypertensive),main,exposed,8000,1192
+C02CA,Alpha-adrenoreceptor antagonists (antihypertensive),main,control,16000,907
+C03AA,"Thiazides, plain",main,exposed,8000,578
+C03AA,"Thiazides, plain",main,control,16000,1174
+C03AB,Thiazides and potassium in combination,main,exposed,8000,437
+C03AB,Thiazides and potassium in combination,main,control,16000,569
+C03AB,Thiazides and potassium in combination,cvd,exposed,2200,193
+C03AB,Thiazides and potassium in combination,cvd,control,3100,127
+C03BA,"Sulfonamides, plain (low-ceiling diuretics)",main,exposed,8000,313
+C03BA,"Sulfonamides, plain (low-ceiling diuretics)",main,control,16000,365
+C03BA,"Sulfonamides, plain (low-ceiling diuretics)",cvd,exposed,2200,133
+C03BA,"Sulfonamides, plain (low-ceiling diuretics)",cvd,control,3100,70
+C03CA,"Sulfonamides, plain (high-ceiling diuretics)",main,exposed,8000,395
+C03CA,"Sulfonamides, plain (high-ceiling diuretics)",main,control,16000,963
+C03CA,"Sulfonamides, plain (high-ceiling diuretics)",cvd,exposed,2200,146
+C03CA,"Sulfonamides, plain (high-ceiling diuretics)",cvd,control,3100,224
+C03DA,Aldosterone antagonists,main,exposed,8000,44
+C03DA,Aldosterone antagonists,main,control,16000,64
+C03EA,Low-ceiling diuretics and potassium-sparing agents,main,exposed,8000,119
+C03EA,Low-ceiling diuretics and potassium-sparing agents,main,control,16000,109
+C03EA,Low-ceiling diuretics and potassium-sparing agents,cvd,exposed,2200,35
+C03EA,Low-ceiling diuretics and potassium-sparing agents,cvd,control,3100,24
+C04AD,Purine derivatives (peripheral vasodilators),main,exposed,8000,2351
+C04AD,Purine derivatives (peripheral vasodilators),main,control,16000,2497
+C04AD,Purine derivatives (peripheral vasodilators),cvd,exposed,2200,738
+C04AD,Purine derivatives (peripheral vasodilators),cvd,control,3100,481
+C05AA,Corticosteroids (antihemorrhoidal),main,exposed,8000,2623
+C05AA,Corticosteroids (antihemorrhoidal),main,control,16000,3661
+C07AA,"Beta blocking agents, non-selective",main,exposed,8000,688
+C07AA,"Beta blocking agents, non-selective",main,control,16000,1217
+C07AA,"Beta blocking agents, non-selective",cvd,exposed,2200,252
+C07AA,"Beta blocking agents, non-selective",cvd,control,3100,217
+C07AB,"Beta blocking agents, selective",main,exposed,8000,136
+C07AB,"Beta blocking agents, selective",main,control,16000,166
+C07AG,Alpha and beta blocking agents,main,exposed,8000,2613
+C07AG,Alpha and beta blocking agents,main,control,16000,1345
+C07AG,Alpha and beta blocking agents,cvd,exposed,2200,636
+C07AG,Alpha and beta blocking agents,cvd,control,3100,270
+C08CA,Dihydropyridine derivatives,main,exposed,8000,554
+C08CA,Dihydropyridine derivatives,main,control,16000,1398
+C08DA,Phenylalkylamine derivatives,main,exposed,8000,1997
+C08DA,Phenylalkylamine derivatives,main,control,16000,2673
+C08DB,Benzothiazepine derivatives,main,exposed,8000,60
+C08DB,Benzothiazepine derivatives,main,control,16000,65
+C09AA,"ACE inhibitors, plain",main,exposed,8000,926
+C09AA,"ACE inhibitors, plain",main,control,16000,985
+C09AA,"ACE inhibitors, plain",cvd,exposed,2200,194
+C09AA,"ACE inhibitors, plain",cvd,control,3100,189
+C09BA,ACE inhibitors and diuretics,main,exposed,8000,2488
+C09BA,ACE inhibitors and diuretics,main,control,16000,3192
+C09BA,ACE inhibitors and diuretics,cvd,exposed,2200,749
+C09BA,ACE inhibitors and diuretics,cvd,control,3100,521
+C09BB,ACE inhibitors and calcium channel blockers,main,exposed,8000,1686
+C09BB,ACE inhibitors and calcium channel blockers,main,control,16000,2292
+C09CA,"Angiotensin II receptor blockers (ARBs), plain",main,exposed,8000,210
+C09CA,"Angiotensin II receptor blockers (ARBs), plain",main,control,16000,146
+C09CA,"Angiotensin II receptor blockers (ARBs), plain",cvd,exposed,2200,130
+C09CA,"Angiotensin II receptor blockers (ARBs), plain",cvd,control,3100,31
+C09DA,Angiotensin II receptor blockers (ARBs) and diuretics,main,exposed,8000,108
+C09DA,Angiotensin II receptor blockers (ARBs) and diuretics,main,control,16000,171
+C09DB,Angiotensin II receptor blockers (ARBs) and calcium channel blockers,main,exposed,8000,1112
+C09DB,Angiotensin II receptor blockers (ARBs) and calcium channel blockers,main,control,16000,1419
+C09DX,"Angiotensin II receptor blockers (ARBs), other combinations",main,exposed,8000,367
+C09DX,"Angiotensin II receptor blockers (ARBs), other combinations",main,control,16000,567
+C09DX,"Angiotensin II receptor blockers (ARBs), other combinations",cvd,exposed,2200,125
+C09DX,"Angiotensin II receptor blockers (ARBs), other combinations",cvd,control,3100,115
+C10AA,HMG CoA reductase inhibitors (statins),main,exposed,8000,220
+C10AA,HMG CoA reductase inhibitors (statins),main,control,16000,166
+C10AA,HMG CoA reductase inhibitors (statins),cvd,exposed,2200,68
+C10AA,HMG CoA reductase inhibitors (statins),cvd,control,3100,36
+C10AB,Fibrates,main,exposed,8000,105
+C10AB,Fibrates,main,control,16000,154
+C10AB,Fibrates,cvd,exposed,2200,41
+C10AB,Fibrates,cvd,control,3100,34
+C10AC,Bile acid sequestrants,main,exposed,8000,140
+C10AC,Bile acid sequestrants,main,control,16000,212
+C10AC,Bile acid sequestrants,cvd,exposed,2200,46
+C10AC,Bile acid sequestrants,cvd,control,3100,40
+C10AX,Other lipid modifying agents,main,exposed,8000,96
+C10AX,Other lipid modifying agents,main,control,16000,148
+C10AX,Other lipid modifying agents,cvd,exposed,2200,34
+C10AX,Other lipid modifying agents,cvd,control,3100,27
+C10BA,Combinations of various lipid modifying agents,main,exposed,8000,35
+C10BA,Combinations of various lipid modifying agents,main,control,16000,47
+C10BA,Combinations of various lipid modifying agents,cvd,exposed,2200,10
+C10BA,Combinations of various lipid modifying agents,cvd,control,3100,10
+C10BX,Lipid modifying agents in combination with other drugs,main,exposed,8000,297
+C10BX,Lipid modifying agents in combination with other drugs,main,control,16000,413
+C10BX,Lipid modifying agents in combination with other drugs,cvd,exposed,2200,84
+C10BX,Lipid modifying agents in combination with other drugs,cvd,control,3100,89
+D01AC,Imidazole and triazole derivatives (topical antifungals),main,exposed,8000,481
+D01AC,Imidazole and triazole derivatives (topical antifungals),main,control,16000,1199
+D01AC,Imidazole and triazole derivatives (topical antifungals),cvd,exposed,2200,102
+D01AC,Imidazole and triazole derivatives (topical antifungals),cvd,control,3100,228
+D01AE,Other antifungals for topical use,main,exposed,8000,1507
+D01AE,Other antifungals for topical use,main,control,16000,2585
+D01AE,Other antifungals for topical use,cvd,exposed,2200,491
+D01AE,Other antifungals for topical use,cvd,control,3100,483
+D01BA,Antifungals for systemic use,main,exposed,8000,181
+D01BA,Antifungals for systemic use,main,control,16000,230
+D01BA,Antifungals for systemic use,cvd,exposed,2200,64
+D01BA,Antifungals for systemic use,cvd,control,3100,39
+D02AC,Soft paraffin and fat products,main,exposed,8000,372
+D02AC,Soft paraffin and fat products,main,control,16000,536
+D02AE,Carbamide products,main,exposed,8000,280
+D02AE,Carbamide products,main,control,16000,247
+D05AX,Other antipsoriatics for topical use,main,exposed,8000,305
+D05AX,Other antipsoriatics for topical use,main,control,16000,540
+D06AX,Other antibiotics for topical use,main,exposed,8000,1871
+D06AX,Other antibiotics for topical use,main,control,16000,2842
+D06BB,Antivirals for topical use,main,exposed,8000,2469
+D06BB,Antivirals for topical use,main,control,16000,3356
+D06BB,Antivirals for topical use,cvd,exposed,2200,768
+D06BB,Antivirals for topical use,cvd,control,3100,818
+D07AA,"Corticosteroids, weak (group I)",main,exposed,8000,1324
+D07AA,"Corticosteroids, weak (group I)",main,control,16000,1761
+D07AA,"Corticosteroids, weak (group I)",cvd,exposed,2200,449
+D07AA,"Corticosteroids, weak (group I)",cvd,control,3100,370
+D07AB,"Corticosteroids, moderately potent (group II)",main,exposed,8000,47
+D07AB,"Corticosteroids, moderately potent (group II)",main,control,16000,56
+D07AC,"Corticosteroids, potent (group III)",main,exposed,8000,322
+D07AC,"Corticosteroids, potent (group III)",main,control,16000,307
+D07AD,"Corticosteroids, very potent (group IV)",main,exposed,8000,260
+D07AD,"Corticosteroids, very potent (group IV)",main,control,16000,430
+D07CC,"Corticosteroids, potent, combinations with antibiotics",main,exposed,8000,42
+D07CC,"Corticosteroids, potent, combinations with antibiotics",main,control,16000,116
+D07CC,"Corticosteroids, potent, combinations with antibiotics",cvd,exposed,2200,18
+D07CC,"Corticosteroids, potent, combinations with antibiotics",cvd,control,3100,28
+D07XC,"Corticosteroids, potent, other combinations",main,exposed,8000,794
+D07XC,"Corticosteroids, potent, other combinations",main,control,16000,1147
+D10AD,Retinoids for topical use in acne,main,exposed,8000,385
+D10AD,Retinoids for topical use in acne,main,control,16000,832
+D10AD,Retinoids for topical use in acne,cvd,exposed,2200,102
+D10AD,Retinoids for topical use in acne,cvd,control,3100,155
+D10AE,Peroxides,main,exposed,8000,3573
+D10AE,Peroxides,main,control,16000,2679
+D10AE,Peroxides,cvd,exposed,2200,1625
+D10AE,Peroxides,cvd,control,3100,633
+D10AF,Antiinfectives for treatment of acne,main,exposed,8000,587
+D10AF,Antiinfectives for treatment of acne,main,control,16000,669
+D10AF,Antiinfectives for treatment of acne,cvd,exposed,2200,178
+D10AF,Antiinfectives for treatment of acne,cvd,control,3100,116
+D11AH,"Agents for dermatitis, excluding corticosteroids",main,exposed,8000,218
+D11AH,"Agents for dermatitis, excluding corticosteroids",main,control,16000,604
+D11AH,"Agents for dermatitis, excluding corticosteroids",cvd,exposed,2200,73
+D11AH,"Agents for dermatitis, excluding corticosteroids",cvd,control,3100,113
+G01AA,Antibiotics (gynecological),main,exposed,8000,132
+G01AA,Antibiotics (gynecological),main,control,16000,267
+G01AF,Imidazole derivatives (gynecological),main,exposed,8000,2046
+G01AF,Imidazole derivatives (gynecological),main,control,16000,2946
+G01AF,Imidazole derivatives (gynecological),cvd,exposed,2200,784
+G01AF,Imidazole derivatives (gynecological),cvd,control,3100,591
+G02CB,Prolactine inhibitors,main,exposed,8000,529
+G02CB,Prolactine inhibitors,main,control,16000,660
+G03AA,"Progestogens and estrogens, fixed combinations (contraceptives)",main,exposed,8000,39
+G03AA,"Progestogens and estrogens, fixed combinations (contraceptives)",main,control,16000,161
+G03AC,Progestogens (contraceptives),main,exposed,8000,391
+G03AC,Progestogens (contraceptives),main,control,16000,628
+G03AC,Progestogens (contraceptives),cvd,exposed,2200,132
+G03AC,Progestogens (contraceptives),cvd,control,3100,154
+G03BA,3-oxoandrosten (4) derivatives (androgens),main,exposed,8000,63
+G03BA,3-oxoandrosten (4) derivatives (androgens),main,control,16000,101
+G03BA,3-oxoandrosten (4) derivatives (androgens),cvd,exposed,2200,21
+G03BA,3-oxoandrosten (4) derivatives (androgens),cvd,control,3100,20
+G03CA,"Natural and semisynthetic estrogens, plain",main,exposed,8000,101
+G03CA,"Natural and semisynthetic estrogens, plain",main,control,16000,213
+G03DA,Pregnen (4) derivatives,main,exposed,8000,12
+G03DA,Pregnen (4) derivatives,main,control,16000,39
+G03DA,Pregnen (4) derivatives,cvd,exposed,2200,6
+G03DA,Pregnen (4) derivatives,cvd,control,3100,8
+G03DC,Estren derivatives,main,exposed,8000,889
+G03DC,Estren derivatives,main,control,16000,2608
+G03DC,Estren derivatives,cvd,exposed,2200,325
+G03DC,Estren derivatives,cvd,control,3100,433
+G03FA,"Progestogens and estrogens, fixed combinations (hormone therapy)",main,exposed,8000,100
+G03FA,"Progestogens and estrogens, fixed combinations (hormone therapy)",main,control,16000,193
+G03FA,"Progestogens and estrogens, fixed combinations (hormone therapy)",cvd,exposed,2200,38
+G03FA,"Progestogens and estrogens, fixed combinations (hormone therapy)",cvd,control,3100,33
+G03HA,"Antiandrogens, plain",main,exposed,8000,634
+G03HA,"Antiandrogens, plain",main,control,16000,793
+G03XC,Selective estrogen receptor modulators,main,exposed,8000,709
+G03XC,Selective estrogen receptor modulators,main,control,16000,1253
+G04BD,Drugs for urinary frequency and incontinence,main,exposed,8000,260
+G04BD,Drugs for urinary frequency and incontinence,main,control,16000,614
+G04BD,Drugs for urinary frequency and incontinence,cvd,exposed,2200,101
+G04BD,Drugs for urinary frequency and incontinence,cvd,control,3100,102
+G04BE,Drugs used in erectile dysfunction,main,exposed,8000,133
+G04BE,Drugs used in erectile dysfunction,main,control,16000,303
+G04CA,Alpha-adrenoreceptor antagonists (benign prostatic hypertrophy),main,exposed,8000,288
+G04CA,Alpha-adrenoreceptor antagonists (benign prostatic hypertrophy),main,control,16000,361
+G04CB,Testosterone-5-alpha reductase inhibitors,main,exposed,8000,92
+G04CB,Testosterone-5-alpha reductase inhibitors,main,control,16000,188
+G04CB,Testosterone-5-alpha reductase inhibitors,cvd,exposed,2200,30
+G04CB,Testosterone-5-alpha reductase inhibitors,cvd,control,3100,36
+H01BA,Vasopressin and analogues,main,exposed,8000,107
+H01BA,Vasopressin and analogues,main,control,16000,188
+H02AA,Mineralocorticoids,main,exposed,8000,326
+H02AA,Mineralocorticoids,main,control,16000,309
+H02AA,Mineralocorticoids,cvd,exposed,2200,99
+H02AA,Mineralocorticoids,cvd,control,3100,63
+H02AB,Glucocorticoids,main,exposed,8000,46
+H02AB,Glucocorticoids,main,control,16000,74
+H02AB,Glucocorticoids,cvd,exposed,2200,21
+H02AB,Glucocorticoids,cvd,control,3100,13
+H03AA,Thyroid hormones,main,exposed,8000,27
+H03AA,Thyroid hormones,main,control,16000,57
+H03BB,Sulfur-containing imidazole derivatives,main,exposed,8000,696
+H03BB,Sulfur-containing imidazole derivatives,main,control,16000,1099
+H03BB,Sulfur-containing imidazole derivatives,cvd,exposed,2200,190
+H03BB,Sulfur-containing imidazole derivatives,cvd,control,3100,233
+H04AA,Glycogenolytic hormones,main,exposed,8000,46
+H04AA,Glycogenolytic hormones,main,control,16000,82
+H04AA,Glycogenolytic hormones,cvd,exposed,2200,12
+H04AA,Glycogenolytic hormones,cvd,control,3100,16
+H05AA,Parathyroid hormones and analogues,main,exposed,8000,364
+H05AA,Parathyroid hormones and analogues,main,control,16000,885
+H05AA,Parathyroid hormones and analogues,cvd,exposed,2200,115
+H05AA,Parathyroid hormones and analogues,cvd,control,3100,228
+H05BX,Other anti-parathyroid agents,main,exposed,8000,1368
+H05BX,Other anti-parathyroid agents,main,control,16000,1206
+H05BX,Other anti-parathyroid agents,cvd,exposed,2200,662
+H05BX,Other anti-parathyroid agents,cvd,control,3100,222
+J01AA,Tetracyclines,main,exposed,8000,38
+J01AA,Tetracyclines,main,control,16000,36
+J01CA,Penicillins with extended spectrum,main,exposed,8000,135
+J01CA,Penicillins with extended spectrum,main,control,16000,136
+J01CE,Beta-lactamase sensitive penicillins,main,exposed,8000,170
+J01CE,Beta-lactamase sensitive penicillins,main,control,16000,220
+J01CF,Beta-lactamase resistant penicillins,main,exposed,8000,11
+J01CF,Beta-lactamase resistant penicillins,main,control,16000,32
+J01CR,"Combinations of penicillins, incl. beta-lactamase inhibitors",main,exposed,8000,22
+J01CR,"Combinations of penicillins, incl. beta-lactamase inhibitors",main,control,16000,49
+J01CR,"Combinations of penicillins, incl. beta-lactamase inhibitors",cvd,exposed,2200,3
+J01CR,"Combinations of penicillins, incl. beta-lactamase inhibitors",cvd,control,3100,10
+J01DB,First-generation cephalosporins,main,exposed,8000,638
+J01DB,First-generation cephalosporins,main,control,16000,3987
+J01DC,Second-generation cephalosporins,main,exposed,8000,263
+J01DC,Second-generation cephalosporins,main,control,16000,262
+J01DC,Second-generation cephalosporins,cvd,exposed,2200,99
+J01DC,Second-generation cephalosporins,cvd,control,3100,52
+J01DD,Third-generation cephalosporins,main,exposed,8000,564
+J01DD,Third-generation cephalosporins,main,control,16000,1096
+J01EA,Trimethoprim and derivatives,main,exposed,8000,510
+J01EA,Trimethoprim and derivatives,main,control,16000,680
+J01EA,Trimethoprim and derivatives,cvd,exposed,2200,138
+J01EA,Trimethoprim and derivatives,cvd,control,3100,167
+J01EB,Short-acting sulfonamides,main,exposed,8000,471
+J01EB,Short-acting sulfonamides,main,control,16000,806
+J01EB,Short-acting sulfonamides,cvd,exposed,2200,142
+J01EB,Short-acting sulfonamides,cvd,control,3100,191
+J01EE,Combinations of sulfonamides and trimethoprim,main,exposed,8000,38
+J01EE,Combinations of sulfonamides and trimethoprim,main,control,16000,49
+J01EE,Combinations of sulfonamides and trimethoprim,cvd,exposed,2200,14
+J01EE,Combinations of sulfonamides and trimethoprim,cvd,control,3100,9
+J01FA,Macrolides,main,exposed,8000,530
+J01FA,Macrolides,main,control,16000,812
+J01FA,Macrolides,cvd,exposed,2200,136
+J01FA,Macrolides,cvd,control,3100,178
+J01FF,Lincosamides,main,exposed,8000,447
+J01FF,Lincosamides,main,control,16000,667
+J01FF,Lincosamides,cvd,exposed,2200,177
+J01FF,Lincosamides,cvd,control,3100,118
+J01MA,Fluoroquinolones,main,exposed,8000,41
+J01MA,Fluoroquinolones,main,control,16000,91
+J01XE,Nitrofuran derivatives,main,exposed,8000,376
+J01XE,Nitrofuran derivatives,main,control,16000,811
+J01XX,Other antibacterials,main,exposed,8000,702
+J01XX,Other antibacterials,main,control,16000,1343
+J01XX,Other antibacterials,cvd,exposed,2200,308
+J01XX,Other antibacterials,cvd,control,3100,240
+J02AC,Triazole and tetrazole derivatives,main,exposed,8000,161
+J02AC,Triazole and tetrazole derivatives,main,control,16000,138
+J05AB,Nucleosides and nucleotides excl. reverse transcriptase inhibitors,main,exposed,8000,23
+J05AB,Nucleosides and nucleotides excl. reverse transcriptase inhibitors,main,control,16000,42
+J05AB,Nucleosides and nucleotides excl. reverse transcriptase inhibitors,cvd,exposed,2200,5
+J05AB,Nucleosides and nucleotides excl. reverse transcriptase inhibitors,cvd,control,3100,9
+J05AH,Neuraminidase inhibitors,main,exposed,8000,1006
+J05AH,Neuraminidase inhibitors,main,control,16000,2795
+J07BB,Influenza vaccines,main,exposed,8000,844
+J07BB,Influenza vaccines,main,control,16000,3835
+L01BA,Folic acid analogues,main,exposed,8000,160
+L01BA,Folic acid analogues,main,control,16000,556
+L01BA,Folic acid analogues,cvd,exposed,2200,62
+L01BA,Folic acid analogues,cvd,control,3100,112
+L02AE,Gonadotropin releasing hormone analogues,main,exposed,8000,740
+L02AE,Gonadotropin releasing hormone analogues,main,control,16000,1464
+L02BA,Anti-estrogens,main,exposed,8000,49
+L02BA,Anti-estrogens,main,control,16000,65
+L02BA,Anti-estrogens,cvd,exposed,2200,15
+L02BA,Anti-estrogens,cvd,control,3100,14
+L02BB,Anti-androgens,main,exposed,8000,25
+L02BB,Anti-androgens,main,control,16000,79
+L02BG,Aromatase inhibitors,main,exposed,8000,225
+L02BG,Aromatase inhibitors,main,control,16000,555
+L02BG,Aromatase inhibitors,cvd,exposed,2200,102
+L02BG,Aromatase inhibitors,cvd,control,3100,108
+L04AA,Selective immunosuppressants,main,exposed,8000,1777
+L04AA,Selective immunosuppressants,main,control,16000,3453
+L04AA,Selective immunosuppressants,cvd,exposed,2200,599
+L04AA,Selective immunosuppressants,cvd,control,3100,803
+L04AB,Tumor necrosis factor alpha (TNF-alpha) inhibitors,main,exposed,8000,2295
+L04AB,Tumor necrosis factor alpha (TNF-alpha) inhibitors,main,control,16000,2609
+L04AB,Tumor necrosis factor alpha (TNF-alpha) inhibitors,cvd,exposed,2200,1003
+L04AB,Tumor necrosis factor alpha (TNF-alpha) inhibitors,cvd,control,3100,545
+L04AD,Calcineurin inhibitors,main,exposed,8000,42
+L04AD,Calcineurin inhibitors,main,control,16000,48
+L04AD,Calcineurin inhibitors,cvd,exposed,2200,16
+L04AD,Calcineurin inhibitors,cvd,control,3100,10
+L04AX,Other immunosuppressants,main,exposed,8000,325
+L04AX,Other immunosuppressants,main,control,16000,510
+L04AX,Other immunosuppressants,cvd,exposed,2200,73
+L04AX,Other immunosuppressants,cvd,control,3100,99
+M01AB,Acetic acid derivatives and related substances,main,exposed,8000,1138
+M01AB,Acetic acid derivatives and related substances,main,control,16000,2240
+M01AC,Oxicams,main,exposed,8000,25
+M01AC,Oxicams,main,control,16000,81
+M01AE,Propionic acid derivatives,main,exposed,8000,2318
+M01AE,Propionic acid derivatives,main,control,16000,3219
+M01AH,Coxibs,main,exposed,8000,258
+M01AH,Coxibs,main,control,16000,366
+M01AH,Coxibs,cvd,exposed,2200,79
+M01AH,Coxibs,cvd,control,3100,69
+M01AX,"Other antiinflammatory and antirheumatic agents, non-steroids",main,exposed,8000,39
+M01AX,"Other antiinflammatory and antirheumatic agents, non-steroids",main,control,16000,58
+M02AA,"Antiinflammatory preparations, non-steroids for topical use",main,exposed,8000,93
+M02AA,"Antiinflammatory preparations, non-steroids for topical use",main,control,16000,131
+M02AA,"Antiinflammatory preparations, non-steroids for topical use",cvd,exposed,2200,34
+M02AA,"Antiinflammatory preparations, non-steroids for topical use",cvd,control,3100,25
+M03BX,Other centrally acting muscle relaxants,main,exposed,8000,377
+M03BX,Other centrally acting muscle relaxants,main,control,16000,676
+M03BX,Other centrally acting muscle relaxants,cvd,exposed,2200,139
+M03BX,Other centrally acting muscle relaxants,cvd,control,3100,142
+M04AA,Preparations inhibiting uric acid production,main,exposed,8000,216
+M04AA,Preparations inhibiting uric acid production,main,control,16000,371
+M04AA,Preparations inhibiting uric acid production,cvd,exposed,2200,92
+M04AA,Preparations inhibiting uric acid production,cvd,control,3100,66
+M04AC,Preparations with no effect on uric acid metabolism,main,exposed,8000,1981
+M04AC,Preparations with no effect on uric acid metabolism,main,control,16000,1287
+M05BA,Bisphosphonates,main,exposed,8000,773
+M05BA,Bisphosphonates,main,control,16000,3698
+M05BB,"Bisphosphonates, combinations",main,exposed,8000,258
+M05BB,"Bisphosphonates, combinations",main,control,16000,355
+M05BB,"Bisphosphonates, combinations",cvd,exposed,2200,82
+M05BB,"Bisphosphonates, combinations",cvd,control,3100,57
+M05BX,Other drugs affecting bone structure and mineralization,main,exposed,8000,170
+M05BX,Other drugs affecting bone structure and mineralization,main,control,16000,841
+N01BB,Amides (local anesthetics),main,exposed,8000,430
+N01BB,Amides (local anesthetics),main,control,16000,329
+N01BB,Amides (local anesthetics),cvd,exposed,2200,123
+N01BB,Amides (local anesthetics),cvd,control,3100,76
+N02AA,Natural opium alkaloids,main,exposed,8000,133
+N02AA,Natural opium alkaloids,main,control,16000,321
+N02AA,Natural opium alkaloids,cvd,exposed,2200,57
+N02AA,Natural opium alkaloids,cvd,control,3100,58
+N02AB,Phenylpiperidine derivatives,main,exposed,8000,780
+N02AB,Phenylpiperidine derivatives,main,control,16000,2561
+N02AB,Phenylpiperidine derivatives,cvd,exposed,2200,227
+N02AB,Phenylpiperidine derivatives,cvd,control,3100,483
+N02AE,Oripavine derivatives,main,exposed,8000,1930
+N02AE,Oripavine derivatives,main,control,16000,2612
+N02AJ,Opioids in combination with non-opioid analgesics,main,exposed,8000,350
+N02AJ,Opioids in combination with non-opioid analgesics,main,control,16000,436
+N02AX,Other opioids,main,exposed,8000,641
+N02AX,Other opioids,main,control,16000,629
+N02AX,Other opioids,cvd,exposed,2200,222
+N02AX,Other opioids,cvd,control,3100,123
+N02BA,Salicylic acid and derivatives,main,exposed,8000,2134
+N02BA,Salicylic acid and derivatives,main,control,16000,2694
+N02BA,Salicylic acid and derivatives,cvd,exposed,2200,666
+N02BA,Salicylic acid and derivatives,cvd,control,3100,517
+N02BE,Anilides,main,exposed,8000,517
+N02BE,Anilides,main,control,16000,780
+N02BF,Gabapentinoids,main,exposed,8000,48
+N02BF,Gabapentinoids,main,control,16000,114
+N02CC,Selective serotonin (5HT1) agonists,main,exposed,8000,143
+N02CC,Selective serotonin (5HT1) agonists,main,control,16000,402
+N03AE,Benzodiazepine derivatives (antiepileptics),main,exposed,8000,398
+N03AE,Benzodiazepine derivatives (antiepileptics),main,control,16000,806
+N03AE,Benzodiazepine derivatives (antiepileptics),cvd,exposed,2200,168
+N03AE,Benzodiazepine derivatives (antiepileptics),cvd,control,3100,148
+N03AF,Carboxamide derivatives,main,exposed,8000,620
+N03AF,Carboxamide derivatives,main,control,16000,680
+N03AG,Fatty acid derivatives,main,exposed,8000,62
+N03AG,Fatty acid derivatives,main,control,16000,112
+N03AG,Fatty acid derivatives,cvd,exposed,2200,17
+N03AG,Fatty acid derivatives,cvd,control,3100,27
+N03AX,Other antiepileptics,main,exposed,8000,37
+N03AX,Other antiepileptics,main,control,16000,56
+N03AX,Other antiepileptics,cvd,exposed,2200,11
+N03AX,Other antiepileptics,cvd,control,3100,11
+N04AA,Tertiary amines (anticholinergic antiparkinson agents),main,exposed,8000,224
+N04AA,Tertiary amines (anticholinergic antiparkinson agents),main,control,16000,232
+N04BA,Dopa and dopa derivatives,main,exposed,8000,21
+N04BA,Dopa and dopa derivatives,main,control,16000,34
+N04BA,Dopa and dopa derivatives,cvd,exposed,2200,8
+N04BA,Dopa and dopa derivatives,cvd,control,3100,6
+N04BC,Dopamine agonists,main,exposed,8000,355
+N04BC,Dopamine agonists,main,control,16000,352
+N04BC,Dopamine agonists,cvd,exposed,2200,104
+N04BC,Dopamine agonists,cvd,control,3100,69
+N04BD,Monoamine oxidase B inhibitors,main,exposed,8000,76
+N04BD,Monoamine oxidase B inhibitors,main,control,16000,137
+N04BD,Monoamine oxidase B inhibitors,cvd,exposed,2200,30
+N04BD,Monoamine oxidase B inhibitors,cvd,control,3100,31
+N05AA,Phenothiazines with aliphatic side-chain,main,exposed,8000,222
+N05AA,Phenothiazines with aliphatic side-chain,main,control,16000,337
+N05AA,Phenothiazines with aliphatic side-chain,cvd,exposed,2200,117
+N05AA,Phenothiazines with aliphatic side-chain,cvd,control,3100,56
+N05AB,Phenothiazines with piperazine structure,main,exposed,8000,39
+N05AB,Phenothiazines with piperazine structure,main,control,16000,62
+N05AB,Phenothiazines with piperazine structure,cvd,exposed,2200,17
+N05AB,Phenothiazines with piperazine structure,cvd,control,3100,11
+N05AD,Butyrophenone derivatives,main,exposed,8000,143
+N05AD,Butyrophenone derivatives,main,control,16000,435
+N05AF,Thioxanthene derivatives,main,exposed,8000,346
+N05AF,Thioxanthene derivatives,main,control,16000,548
+N05AH,"Diazepines, oxazepines, thiazepines and oxepines",main,exposed,8000,252
+N05AH,"Diazepines, oxazepines, thiazepines and oxepines",main,control,16000,318
+N05AL,Benzamides,main,exposed,8000,180
+N05AL,Benzamides,main,control,16000,258
+N05AL,Benzamides,cvd,exposed,2200,94
+N05AL,Benzamides,cvd,control,3100,47
+N05AN,Lithium,main,exposed,8000,115
+N05AN,Lithium,main,control,16000,134
+N05AN,Lithium,cvd,exposed,2200,45
+N05AN,Lithium,cvd,control,3100,26
+N05AX,Other antipsychotics,main,exposed,8000,2786
+N05AX,Other antipsychotics,main,control,16000,2374
+N05AX,Other antipsychotics,cvd,exposed,2200,1085
+N05AX,Other antipsychotics,cvd,control,3100,579
+N05BA,Benzodiazepine derivatives (anxiolytics),main,exposed,8000,2110
+N05BA,Benzodiazepine derivatives (anxiolytics),main,control,16000,3510
+N05BA,Benzodiazepine derivatives (anxiolytics),cvd,exposed,2200,801
+N05BA,Benzodiazepine derivatives (anxiolytics),cvd,control,3100,747
+N05BB,Diphenylmethane derivatives,main,exposed,8000,199
+N05BB,Diphenylmethane derivatives,main,control,16000,398
+N05BB,Diphenylmethane derivatives,cvd,exposed,2200,92
+N05BB,Diphenylmethane derivatives,cvd,control,3100,65
+N05CD,Benzodiazepine derivatives (hypnotics and sedatives),main,exposed,8000,39
+N05CD,Benzodiazepine derivatives (hypnotics and sedatives),main,control,16000,80
+N05CF,Benzodiazepine related drugs,main,exposed,8000,418
+N05CF,Benzodiazepine related drugs,main,control,16000,541
+N05CH,Melatonin receptor agonists,main,exposed,8000,56
+N05CH,Melatonin receptor agonists,main,control,16000,98
+N06AA,Non-selective monoamine reuptake inhibitors,main,exposed,8000,48
+N06AA,Non-selective monoamine reuptake inhibitors,main,control,16000,63
+N06AA,Non-selective monoamine reuptake inhibitors,cvd,exposed,2200,9
+N06AA,Non-selective monoamine reuptake inhibitors,cvd,control,3100,13
+N06AB,Selective serotonin reuptake inhibitors,main,exposed,8000,1287
+N06AB,Selective serotonin reuptake inhibitors,main,control,16000,2755
+N06AB,Selective serotonin reuptake inhibitors,cvd,exposed,2200,375
+N06AB,Selective serotonin reuptake inhibitors,cvd,control,3100,479
+N06AX,Other antidepressants,main,exposed,8000,350
+N06AX,Other antidepressants,main,control,16000,234
+N06AX,Other antidepressants,cvd,exposed,2200,120
+N06AX,Other antidepressants,cvd,control,3100,51
+N06BA,Centrally acting sympathomimetics,main,exposed,8000,789
+N06BA,Centrally acting sympathomimetics,main,control,16000,1189
+N06BA,Centrally acting sympathomimetics,cvd,exposed,2200,548
+N06BA,Centrally acting sympathomimetics,cvd,control,3100,181
+N06DA,Anticholinesterases,main,exposed,8000,12
+N06DA,Anticholinesterases,main,control,16000,48
+N06DA,Anticholinesterases,cvd,exposed,2200,4
+N06DA,Anticholinesterases,cvd,control,3100,9
+N06DX,Other anti-dementia drugs,main,exposed,8000,626
+N06DX,Other anti-dementia drugs,main,control,16000,833
+N06DX,Other anti-dementia drugs,cvd,exposed,2200,172
+N06DX,Other anti-dementia drugs,cvd,control,3100,129
+N07BA,Drugs used in nicotine dependence,main,exposed,8000,11
+N07BA,Drugs used in nicotine dependence,main,control,16000,43
+N07BB,Drugs used in alcohol dependence,main,exposed,8000,434
+N07BB,Drugs used in alcohol dependence,main,control,16000,581
+N07BB,Drugs used in alcohol dependence,cvd,exposed,2200,81
+N07BB,Drugs used in alcohol dependence,cvd,control,3100,135
+N07BC,Drugs used in opioid dependence,main,exposed,8000,20
+N07BC,Drugs used in opioid dependence,main,control,16000,47
+N07BC,Drugs used in opioid dependence,cvd,exposed,2200,6
+N07BC,Drugs used in opioid dependence,cvd,control,3100,9
+N07CA,Antivertigo preparations,main,exposed,8000,248
+N07CA,Antivertigo preparations,main,control,16000,1503
+N07CA,Antivertigo preparations,cvd,exposed,2200,95
+N07CA,Antivertigo preparations,cvd,control,3100,295
+P01AB,Nitroimidazole derivatives,main,exposed,8000,1079
+P01AB,Nitroimidazole derivatives,main,control,16000,1464
+P01BA,Aminoquinolines,main,exposed,8000,87
+P01BA,Aminoquinolines,main,control,16000,203
+P01BA,Aminoquinolines,cvd,exposed,2200,48
+P01BA,Aminoquinolines,cvd,control,3100,36
+P02CA,Benzimidazole derivatives,main,exposed,8000,406
+P02CA,Benzimidazole derivatives,main,control,16000,338
+P02CA,Benzimidazole derivatives,cvd,exposed,2200,138
+P02CA,Benzimidazole derivatives,cvd,control,3100,78
+P03AC,"Pyrethrines, incl. synthetic compounds",main,exposed,8000,228
+P03AC,"Pyrethrines, incl. synthetic compounds",main,control,16000,238
+P03AC,"Pyrethrines, incl. synthetic compounds",cvd,exposed,2200,87
+P03AC,"Pyrethrines, incl. synthetic compounds",cvd,control,3100,41
+R01AA,"Sympathomimetics, plain (nasal)",main,exposed,8000,85
+R01AA,"Sympathomimetics, plain (nasal)",main,control,16000,122
+R01AC,"Antiallergic agents, excl. corticosteroids (nasal)",main,exposed,8000,1876
+R01AC,"Antiallergic agents, excl. corticosteroids (nasal)",main,control,16000,3249
+R01AD,Corticosteroids (nasal),main,exposed,8000,397
+R01AD,Corticosteroids (nasal),main,control,16000,408
+R03AC,Selective beta-2-adrenoreceptor agonists (inhaled),main,exposed,8000,49
+R03AC,Selective beta-2-adrenoreceptor agonists (inhaled),main,control,16000,80
+R03AK,Adrenergics in combination with corticosteroids or other drugs,main,exposed,8000,2959
+R03AK,Adrenergics in combination with corticosteroids or other drugs,main,control,16000,3355
+R03AL,Adrenergics in combination with anticholinergics,main,exposed,8000,2125
+R03AL,Adrenergics in combination with anticholinergics,main,control,16000,3201
+R03BA,Glucocorticoids (inhaled),main,exposed,8000,58
+R03BA,Glucocorticoids (inhaled),main,control,16000,137
+R03BA,Glucocorticoids (inhaled),cvd,exposed,2200,25
+R03BA,Glucocorticoids (inhaled),cvd,control,3100,28
+R03BB,Anticholinergics (inhaled),main,exposed,8000,987
+R03BB,Anticholinergics (inhaled),main,control,16000,1575
+R03BB,Anticholinergics (inhaled),cvd,exposed,2200,255
+R03BB,Anticholinergics (inhaled),cvd,control,3100,365
+R03DA,Xanthines,main,exposed,8000,27
+R03DA,Xanthines,main,control,16000,60
+R03DC,Leukotriene receptor antagonists,main,exposed,8000,378
+R03DC,Leukotriene receptor antagonists,main,control,16000,592
+R03DC,Leukotriene receptor antagonists,cvd,exposed,2200,103
+R03DC,Leukotriene receptor antagonists,cvd,control,3100,114
+R05CB,Mucolytics,main,exposed,8000,512
+R05CB,Mucolytics,main,control,16000,985
+R05DA,Opium alkaloids and derivatives (cough suppressants),main,exposed,8000,43
+R05DA,Opium alkaloids and derivatives (cough suppressants),main,control,16000,56
+R05DA,Opium alkaloids and derivatives (cough suppressants),cvd,exposed,2200,13
+R05DA,Opium alkaloids and derivatives (cough suppressants),cvd,control,3100,12
+R06AA,Aminoalkyl ethers,main,exposed,8000,2492
+R06AA,Aminoalkyl ethers,main,control,16000,3080
+R06AA,Aminoalkyl ethers,cvd,exposed,2200,546
+R06AA,Aminoalkyl ethers,cvd,control,3100,621
+R06AD,Phenothiazine derivatives (antihistamines),main,exposed,8000,47
+R06AD,Phenothiazine derivatives (antihistamines),main,control,16000,61
+R06AD,Phenothiazine derivatives (antihistamines),cvd,exposed,2200,26
+R06AD,Phenothiazine derivatives (antihistamines),cvd,control,3100,11
+R06AE,Piperazine derivatives,main,exposed,8000,1057
+R06AE,Piperazine derivatives,main,control,16000,2233
+R06AX,Other antihistamines for systemic use,main,exposed,8000,370
+R06AX,Other antihistamines for systemic use,main,control,16000,447
+S01AA,Antibiotics (ophthalmological),main,exposed,8000,269
+S01AA,Antibiotics (ophthalmological),main,control,16000,376
+S01AD,Antivirals (ophthalmological),main,exposed,8000,1147
+S01AD,Antivirals (ophthalmological),main,control,16000,1225
+S01AD,Antivirals (ophthalmological),cvd,exposed,2200,418
+S01AD,Antivirals (ophthalmological),cvd,control,3100,252
+S01BA,"Corticosteroids, plain (ophthalmological)",main,exposed,8000,1566
+S01BA,"Corticosteroids, plain (ophthalmological)",main,control,16000,2631
+S01BA,"Corticosteroids, plain (ophthalmological)",cvd,exposed,2200,668
+S01BA,"Corticosteroids, plain (ophthalmological)",cvd,control,3100,380
+S01BC,"Antiinflammatory agents, non-steroids (ophthalmological)",main,exposed,8000,1752
+S01BC,"Antiinflammatory agents, non-steroids (ophthalmological)",main,control,16000,3854
+S01CA,Corticosteroids and antiinfectives in combination (ophthalmological),main,exposed,8000,183
+S01CA,Corticosteroids and antiinfectives in combination (ophthalmological),main,control,16000,706
+S01EC,Carbonic anhydrase inhibitors,main,exposed,8000,238
+S01EC,Carbonic anhydrase inhibitors,main,control,16000,389
+S01ED,Beta blocking agents (ophthalmological),main,exposed,8000,666
+S01ED,Beta blocking agents (ophthalmological),main,control,16000,774
+S01ED,Beta blocking agents (ophthalmological),cvd,exposed,2200,228
+S01ED,Beta blocking agents (ophthalmological),cvd,control,3100,201
+S01EE,Prostaglandin analogues,main,exposed,8000,16
+S01EE,Prostaglandin analogues,main,control,16000,39
+S01EE,Prostaglandin analogues,cvd,exposed,2200,5
+S01EE,Prostaglandin analogues,cvd,control,3100,8
+S01GX,Other antiallergics (ophthalmological),main,exposed,8000,135
+S01GX,Other antiallergics (ophthalmological),main,control,16000,188
+S01GX,Other antiallergics (ophthalmological),cvd,exposed,2200,62
+S01GX,Other antiallergics (ophthalmological),cvd,control,3100,40
+S01XA,Other ophthalmologicals,main,exposed,8000,177
+S01XA,Other ophthalmologicals,main,control,16000,301
+S01XA,Other ophthalmologicals,cvd,exposed,2200,49
+S01XA,Other ophthalmologicals,cvd,control,3100,54
+S02AA,Antiinfectives (otological),main,exposed,8000,1017
+S02AA,Antiinfectives (otological),main,control,16000,1942
+S02AA,Antiinfectives (otological),cvd,exposed,2200,237
+S02AA,Antiinfectives (otological),cvd,control,3100,440
+S02CA,Corticosteroids and antiinfectives in combination (otological),main,exposed,8000,12
+S02CA,Corticosteroids and antiinfectives in combination (otological),main,control,16000,49
+S02CA,Corticosteroids and antiinfectives in combination (otological),cvd,exposed,2200,4
+S02CA,Corticosteroids and antiinfectives in combination (otological),cvd,control,3100,11
+S03CA,Corticosteroids and antiinfectives in combination (eye and ear),main,exposed,8000,131
+S03CA,Corticosteroids and antiinfectives in combination (eye and ear),main,control,16000,172
+V03AE,Drugs for treatment of hyperkalemia and hyperphosphatemia,main,exposed,8000,1351
+V03AE,Drugs for treatment of hyperkalemia and hyperphosphatemia,main,control,16000,3683
+V03AF,Detoxifying agents for antineoplastic treatment,main,exposed,8000,418
+V03AF,Detoxifying agents for antineoplastic treatment,main,control,16000,1691
+V04CA,Tests for diabetes,main,exposed,8000,671
+V04CA,Tests for diabetes,main,control,16000,1328
+V04CA,Tests for diabetes,cvd,exposed,2200,302
+V04CA,Tests for diabetes,cvd,control,3100,277

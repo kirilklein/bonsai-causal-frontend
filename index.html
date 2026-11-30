@@ -19,6 +19,7 @@
 }
 .stage.inputs::before { background: var(--bg); border: 2px solid var(--muted); left: -8px; width: 14px; height: 14px; top: 4px; }
 .stage.inputs { color: var(--muted); font-size: 14px; }
+.stage.developer::before { background: var(--muted); border-radius: 4px; }
 .stage > header p { margin: 4px 0 0; max-width: 65ch; color: var(--muted); }
 .step { margin: 24px 0 0; }
 
@@ -35,7 +36,7 @@
 .file summary, .file .closed { display: flex; align-items: center; gap: 12px; padding: 12px 14px; list-style: none; }
 .file summary { cursor: pointer; }
 .file summary::-webkit-details-marker { display: none; }
-.file summary::after { content: "Show columns"; margin-left: auto; font-size: 12px; color: var(--out); white-space: nowrap; }
+.file summary::after { content: attr(data-open-label); margin-left: auto; font-size: 12px; color: var(--out); white-space: nowrap; }
 .file[open] summary::after { content: "Hide"; }
 .glyph { flex: none; width: 26px; height: 30px; color: var(--out); }
 .file .name { font-family: var(--mono); font-weight: 500; font-size: 14.5px; }
@@ -44,6 +45,7 @@
 .file-body .cap { margin-top: 6px; }
 .file-body p { margin: 0; font-size: 13.5px; color: var(--muted); max-width: 70ch; }
 .file-body td:first-child { white-space: nowrap; }
+.file-body pre { margin: 0; padding: 12px; max-height: 320px; overflow: auto; background: var(--bg); border-radius: 4px; font-family: var(--mono); font-size: 12px; line-height: 1.5; }
 .rows th { text-transform: none; letter-spacing: 0; font-family: var(--mono); font-size: 12px; }
 .rows td { white-space: nowrap; }
 
@@ -64,115 +66,18 @@ a.figure-card .state { color: var(--out); }
 </style>
 </head>
 <body>
-<nav class="site-nav" aria-label="Site">
-  <a class="brand" href="index.html">bonsai-causal</a>
-  <a href="overview.html">Overview</a>
-  <a href="index.html" aria-current="page">Outputs</a>
-  <a href="balance.html">Balance</a>
-  <a href="propensity.html">Propensity</a>
-  <a href="effects.html">Effects</a>
-</nav>
+<nav class="site-nav" aria-label="Site"></nav>
+<script src="assets/nav.js"></script>
 <main>
   <header>
     <h1>What bonsai-causal hands over</h1>
-    <p class="lede">bonsai-causal runs in two stages and writes three CSV files. Each file is an aggregate table with no patient rows. Each file feeds one interactive figure. Open a file to see its columns and example rows.</p>
+    <p class="lede">bonsai-causal runs in two stages. Each stage writes aggregate tables with no patient rows. Each table feeds one interactive figure. Open a file to see its columns and example rows.</p>
     <p class="synthetic">All data on this site is synthetic.</p>
   </header>
 
-  <ol class="stages">
+  <ol class="stages" id="stages">
     <li class="stage inputs">
       Patient data, a study definition and training settings go in. <a href="overview.html">See the overview</a>.
-    </li>
-
-    <li class="stage">
-      <header>
-        <span class="cap">Stage 1</span>
-        <h2>Build cohort</h2>
-        <p>Applies the cohort definition and assigns index dates. No model is trained. You can read the cohort before any analysis runs.</p>
-      </header>
-      <div class="emit">
-        <details class="file" id="cohort-covariates" data-file="covariates.csv" data-hide-suffix="_after">
-          <summary>
-            <svg class="glyph" viewBox="0 0 26 30" aria-hidden="true"><use href="#table-glyph"/></svg>
-            <span><span class="name">covariates.csv</span><span class="per">one row per covariate and group · before columns only</span></span>
-          </summary>
-          <div class="file-body"></div>
-        </details>
-        <svg class="arrow" viewBox="0 0 64 16" aria-hidden="true"><use href="#arrow"/></svg>
-        <a class="figure-card" href="balance.html#before">
-          <svg class="thumb" viewBox="0 0 96 60" aria-hidden="true"><use href="#thumb-love-before"/></svg>
-          <span><span class="title">Baseline balance</span><br><span class="desc">Love plot of the unadjusted cohort: how far exposed and control differ on each covariate.</span><span class="cap state">Open figure</span></span>
-        </a>
-      </div>
-    </li>
-
-    <li class="stage">
-      <header>
-        <span class="cap">Stage 2</span>
-        <h2>Analyse</h2>
-        <p>Trains the propensity and outcome model, then estimates the effects. Read the diagnostics before the effects.</p>
-      </header>
-
-      <p class="cap step">Check first</p>
-      <div class="emit">
-        <details class="file" id="covariates" data-file="covariates.csv">
-          <summary>
-            <svg class="glyph" viewBox="0 0 26 30" aria-hidden="true"><use href="#table-glyph"/></svg>
-            <span><span class="name">covariates.csv</span><span class="per">one row per covariate and group · before and after</span></span>
-          </summary>
-          <div class="file-body"></div>
-        </details>
-        <svg class="arrow" viewBox="0 0 64 16" aria-hidden="true"><use href="#arrow"/></svg>
-        <a class="figure-card" href="balance.html">
-          <svg class="thumb" viewBox="0 0 96 60" aria-hidden="true"><use href="#thumb-love"/></svg>
-          <span><span class="title">Covariate balance</span><br><span class="desc">Love plot: standardised mean difference per covariate, before and after weighting.</span><span class="cap state">Open figure</span></span>
-        </a>
-      </div>
-      <div class="emit">
-        <details class="file" id="propensity" data-file="propensity_scores.csv">
-          <summary>
-            <svg class="glyph" viewBox="0 0 26 30" aria-hidden="true"><use href="#table-glyph"/></svg>
-            <span><span class="name">propensity_scores.csv</span><span class="per">one row per score bin, arm and group</span></span>
-          </summary>
-          <div class="file-body"></div>
-        </details>
-        <svg class="arrow" viewBox="0 0 64 16" aria-hidden="true"><use href="#arrow"/></svg>
-        <a class="figure-card" href="propensity.html">
-          <svg class="thumb" viewBox="0 0 96 60" aria-hidden="true"><use href="#thumb-propensity"/></svg>
-          <span><span class="title">Propensity overlap</span><br><span class="desc">Mirrored histogram of the propensity score for exposed and control, raw or weighted.</span><span class="cap state">Open figure</span></span>
-        </a>
-      </div>
-
-      <p class="cap step">Then</p>
-      <div class="emit">
-        <details class="file" id="effects" data-file="effects.csv">
-          <summary>
-            <svg class="glyph" viewBox="0 0 26 30" aria-hidden="true"><use href="#table-glyph"/></svg>
-            <span><span class="name">effects.csv</span><span class="per">one row per outcome, group, method and measure</span></span>
-          </summary>
-          <div class="file-body"></div>
-        </details>
-        <svg class="arrow" viewBox="0 0 64 16" aria-hidden="true"><use href="#arrow"/></svg>
-        <a class="figure-card" href="effects.html">
-          <svg class="thumb" viewBox="0 0 96 60" aria-hidden="true"><use href="#thumb-forest"/></svg>
-          <span><span class="title">Effect estimates</span><br><span class="desc">Forest and volcano plot with 95% confidence intervals, searchable by outcome.</span><span class="cap state">Open figure</span></span>
-        </a>
-      </div>
-
-      <p class="cap step">Add-on, not designed yet</p>
-      <div class="emit addon">
-        <div class="file">
-          <div class="closed">
-            <svg class="glyph" viewBox="0 0 26 30" aria-hidden="true"><use href="#table-glyph"/></svg>
-            <span><span class="name">time_to_event.csv</span><span class="per">columns not defined</span></span>
-          </div>
-        </div>
-        <svg class="arrow" viewBox="0 0 64 16" aria-hidden="true"><use href="#arrow"/></svg>
-        <div class="figure-card">
-          <svg class="thumb" viewBox="0 0 96 60" aria-hidden="true"><use href="#thumb-survival"/></svg>
-          <span><span class="title">Survival curves</span><br><span class="desc">Time-to-event analysis for exposed and control.</span></span>
-        </div>
-      </div>
     </li>
   </ol>
 </main>
@@ -187,6 +92,30 @@ a.figure-card .state { color: var(--out); }
     <g id="arrow">
       <line x1="2" y1="8" x2="56" y2="8" stroke="currentColor" stroke-width="1.6"/>
       <path d="M54 3 L62 8 L54 13 z" fill="currentColor"/>
+    </g>
+    <g id="thumb-funnel" stroke="none">
+      <g fill="currentColor">
+        <rect x="8" y="5" width="80" height="8"/><rect x="8" y="16" width="62" height="8"/><rect x="8" y="27" width="50" height="8"/><rect x="8" y="38" width="30" height="8"/>
+      </g>
+      <rect x="8" y="49" width="22" height="8" class="mark"/>
+    </g>
+    <g id="thumb-histogram">
+      <g class="mark" stroke="none">
+        <rect x="8" y="24" width="8" height="6"/><rect x="18" y="16" width="8" height="14"/><rect x="28" y="8" width="8" height="22"/><rect x="38" y="6" width="8" height="24"/>
+        <rect x="48" y="10" width="8" height="20"/><rect x="58" y="16" width="8" height="14"/><rect x="68" y="22" width="8" height="8"/><rect x="78" y="26" width="8" height="4"/>
+      </g>
+      <g fill="currentColor">
+        <rect x="8" y="30" width="8" height="4"/><rect x="18" y="30" width="8" height="10"/><rect x="28" y="30" width="8" height="18"/><rect x="38" y="30" width="8" height="24"/>
+        <rect x="48" y="30" width="8" height="22"/><rect x="58" y="30" width="8" height="16"/><rect x="68" y="30" width="8" height="10"/><rect x="78" y="30" width="8" height="5"/>
+      </g>
+    </g>
+    <g id="thumb-events" stroke="none">
+      <g class="mark">
+        <rect x="10" y="6" width="70" height="5"/><rect x="10" y="20" width="44" height="5"/><rect x="10" y="34" width="26" height="5"/><rect x="10" y="48" width="8" height="5"/>
+      </g>
+      <g fill="currentColor">
+        <rect x="10" y="12" width="52" height="5"/><rect x="10" y="26" width="50" height="5"/><rect x="10" y="40" width="16" height="5"/><rect x="10" y="54" width="5" height="5"/>
+      </g>
     </g>
     <g id="thumb-love-before" stroke="currentColor" fill="none" stroke-width="1.2">
       <line x1="12" y1="4" x2="12" y2="56"/>
@@ -205,6 +134,12 @@ a.figure-card .state { color: var(--out); }
       <circle cx="80" cy="36" r="3.5" class="mark" style="fill:none"/><circle cx="22" cy="36" r="3.5" class="mark"/>
       <circle cx="26" cy="48" r="3.5" class="mark" style="fill:none"/><circle cx="17" cy="48" r="3.5" class="mark"/>
     </g>
+    <g id="thumb-calibration" fill="none" stroke-width="1.4">
+      <polyline points="14,4 14,54 90,54" stroke="currentColor" stroke-width="1.2"/>
+      <line x1="14" y1="54" x2="84" y2="8" stroke="currentColor" stroke-dasharray="3 3" stroke-width="1.2"/>
+      <polyline points="22,50 34,45 46,36 58,26 70,19 82,13" class="mark" style="fill:none"/>
+      <g class="mark" stroke="none"><circle cx="22" cy="50" r="3"/><circle cx="34" cy="45" r="3"/><circle cx="46" cy="36" r="3"/><circle cx="58" cy="26" r="3"/><circle cx="70" cy="19" r="3"/><circle cx="82" cy="13" r="3"/></g>
+    </g>
     <g id="thumb-propensity">
       <g class="mark" stroke="none">
         <rect x="8" y="26" width="8" height="4"/><rect x="18" y="22" width="8" height="8"/><rect x="28" y="16" width="8" height="14"/><rect x="38" y="10" width="8" height="20"/>
@@ -213,6 +148,16 @@ a.figure-card .state { color: var(--out); }
       <g fill="currentColor">
         <rect x="8" y="30" width="8" height="22"/><rect x="18" y="30" width="8" height="24"/><rect x="28" y="30" width="8" height="18"/><rect x="38" y="30" width="8" height="12"/>
         <rect x="48" y="30" width="8" height="8"/><rect x="58" y="30" width="8" height="5"/><rect x="68" y="30" width="8" height="3"/><rect x="78" y="30" width="8" height="2"/>
+      </g>
+    </g>
+    <g id="thumb-weights">
+      <g class="mark" stroke="none">
+        <rect x="8" y="26" width="8" height="4"/><rect x="18" y="6" width="8" height="24"/><rect x="28" y="14" width="8" height="16"/><rect x="38" y="21" width="8" height="9"/>
+        <rect x="48" y="25" width="8" height="5"/><rect x="58" y="27" width="8" height="3"/><rect x="68" y="28" width="8" height="2"/><rect x="78" y="28" width="8" height="2"/>
+      </g>
+      <g fill="currentColor">
+        <rect x="8" y="30" width="8" height="2"/><rect x="18" y="30" width="8" height="24"/><rect x="28" y="30" width="8" height="12"/><rect x="38" y="30" width="8" height="6"/>
+        <rect x="48" y="30" width="8" height="3"/><rect x="58" y="30" width="8" height="2"/><rect x="68" y="30" width="8" height="1"/><rect x="78" y="30" width="8" height="1"/>
       </g>
     </g>
     <g id="thumb-forest" stroke-width="1.4">
@@ -229,6 +174,16 @@ a.figure-card .state { color: var(--out); }
       <path d="M8 10 H26 V17 H46 V23 H66 V29 H88" class="mark" style="fill:none"/>
       <path d="M8 10 H20 V23 H38 V35 H58 V44 H88" stroke="currentColor"/>
     </g>
+    <g id="thumb-card" fill="none" stroke="currentColor" stroke-width="1.2">
+      <rect x="22" y="4" width="52" height="52" rx="3"/>
+      <line x1="30" y1="15" x2="54" y2="15" class="mark" stroke-width="3"/>
+      <line x1="30" y1="26" x2="66" y2="26"/><line x1="30" y1="34" x2="60" y2="34"/><line x1="30" y1="42" x2="66" y2="42"/><line x1="30" y1="50" x2="50" y2="50"/>
+    </g>
+    <g id="thumb-curves" fill="none" stroke-width="1.4">
+      <polyline points="10,4 10,54 90,54" stroke="currentColor" stroke-width="1.2"/>
+      <polyline points="14,10 26,26 38,36 50,42 62,45 74,47 86,48" stroke="currentColor"/>
+      <polyline points="14,14 26,28 38,35 50,38 62,39 74,41 86,44" class="mark" style="fill:none"/>
+    </g>
   </defs>
 </svg>
 
@@ -236,26 +191,46 @@ a.figure-card .state { color: var(--out); }
 <script>
 const EXAMPLE_ROW_COUNT = 5;
 
+const GROUP_COLUMN = ["group", "Cohort or subgroup, for example main or cvd."];
+const ARM_COLUMN = ["arm", "exposed or control."];
+const BIN_COLUMNS = [
+  ["bin_low", "Lower edge of the bin, inclusive."],
+  ["bin_high", "Upper edge of the bin. Empty for an open-ended last bin."],
+  ["count", "Patients of this arm in the bin."],
+];
+
 const CONTRACT = {
-  "effects.csv": [
-    ["outcome", "Outcome code. With group, method and measure it identifies the row."],
+  "cohort_flow.csv": [
+    GROUP_COLUMN,
+    ARM_COLUMN,
+    ["step", "Order in which the criterion is applied. Step 0 is the source population."],
+    ["stage", "Name of the group of steps that the criterion belongs to."],
+    ["criterion", "Criterion key."],
+    ["criterion_name", "Readable name of the criterion."],
+    ["kind", "source, inclusion or exclusion."],
+    ["n_before", "Patients left before this step."],
+    ["n_removed", "Patients that this step removes."],
+    ["n_after", "Patients left after this step."],
+    ["n_meeting_source", "Patients of the source population who meet the criterion, whatever the step order."],
+  ],
+  "cohort_distributions.csv": [
+    ["variable", "age (years), index_date (ISO dates) or follow_up_days."],
+    GROUP_COLUMN,
+    ARM_COLUMN,
+    ...BIN_COLUMNS,
+  ],
+  "outcome_counts.csv": [
+    ["outcome", "Outcome code. With group and arm it identifies the row."],
     ["outcome_name", "Readable name of the outcome."],
-    ["group", "Cohort or subgroup, for example main or cvd."],
-    ["method", "Estimator: IPW, AIPW or TMLE."],
-    ["estimand", "ATE, ATT or ATC."],
-    ["measure", "Scale of the effect: risk_difference or log_risk_ratio."],
-    ["effect", "Point estimate on the scale named in measure."],
-    ["std_err", "Standard error of effect."],
-    ["ci_low", "Lower limit of the 95% confidence interval."],
-    ["ci_high", "Upper limit of the 95% confidence interval."],
-    ["p_value", "Two-sided p-value against no effect."],
-    ["risk_exposed", "Estimated risk if everyone is exposed."],
-    ["risk_control", "Estimated risk if no one is exposed."],
+    GROUP_COLUMN,
+    ARM_COLUMN,
+    ["n_patients", "Patients of this arm in the cohort."],
+    ["n_events", "Patients of this arm with the outcome during follow-up."],
   ],
   "covariates.csv": [
     ["covariate", "Covariate key. With group it identifies the row."],
     ["covariate_name", "Readable name of the covariate."],
-    ["group", "Cohort or subgroup, for example main or cvd."],
+    GROUP_COLUMN,
     ["type", "binary or numeric."],
     ["mean_exposed_before", "Mean in the exposed arm before adjustment. For a binary covariate, the fraction."],
     ["mean_control_before", "Mean in the control arm before adjustment. For a binary covariate, the fraction."],
@@ -268,15 +243,161 @@ const CONTRACT = {
     ["sd_control_after", "Standard deviation in the control arm after weighting."],
     ["smd_after", "Standardised mean difference after weighting."],
   ],
+  "calibration.csv": [
+    ["target", "What the model predicts: exposure, or an outcome code."],
+    ["target_name", "Readable name of the target."],
+    GROUP_COLUMN,
+    ["stage", "raw (before calibration) or calibrated."],
+    ["bin_low", "Lower edge of the predicted-probability bin, inclusive."],
+    ["bin_high", "Upper edge of the bin. A bin with no patients has no row."],
+    ["mean_predicted", "Mean predicted probability in the bin."],
+    ["observed_rate", "Share of the patients in the bin who have the target."],
+    ["count", "Patients in the bin."],
+  ],
   "propensity_scores.csv": [
-    ["group", "Cohort or subgroup, for example main or cvd."],
-    ["arm", "exposed or control."],
+    GROUP_COLUMN,
+    ARM_COLUMN,
     ["bin_low", "Lower edge of the propensity score bin, inclusive."],
     ["bin_high", "Upper edge of the propensity score bin."],
     ["count", "Patients of this arm in the bin."],
     ["weighted_count", "Sum of the weights of these patients."],
   ],
+  "weight_distributions.csv": [
+    ["variable", "ate_weight or att_weight."],
+    GROUP_COLUMN,
+    ARM_COLUMN,
+    ...BIN_COLUMNS,
+  ],
+  "effects.csv": [
+    ["outcome", "Outcome code. With group, method and measure it identifies the row."],
+    ["outcome_name", "Readable name of the outcome."],
+    GROUP_COLUMN,
+    ["method", "Estimator: IPW, AIPW or TMLE."],
+    ["estimand", "ATE, ATT or ATC."],
+    ["measure", "Scale of the effect: risk_difference or log_risk_ratio."],
+    ["effect", "Point estimate on the scale named in measure."],
+    ["std_err", "Standard error of effect."],
+    ["ci_low", "Lower limit of the 95% confidence interval."],
+    ["ci_high", "Upper limit of the 95% confidence interval."],
+    ["p_value", "Two-sided p-value against no effect."],
+    ["risk_exposed", "Estimated risk if everyone is exposed."],
+    ["risk_control", "Estimated risk if no one is exposed."],
+  ],
+  "training_curves.csv": [
+    ["fold", "Cross-validation fold."],
+    ["epoch", "Training epoch, from 1."],
+    ["split", "train or val."],
+    ["target", "all, exposure, or an outcome code."],
+    ["metric", "loss, roc_auc or pr_auc."],
+    ["value", "Value of the metric."],
+  ],
+  "run.json": [
+    ["run_id", "Name of the run."],
+    ["created", "Time the run started, ISO 8601."],
+    ["bonsai_causal", "Version and git commit of the code."],
+    ["environment", "Versions of Python and the main packages."],
+    ["seeds", "Every random seed that the run used."],
+    ["data", "Sizes: patients per arm, outcomes, vocabulary, sequence length, folds."],
+    ["model", "The pretrained model and the settings of the prediction head."],
+    ["training", "Trainer and optimiser settings."],
+    ["folds", "Per fold: best epoch, epochs run and validation metrics."],
+    ["estimation", "Estimators, estimand, bootstrap count and trimming."],
+  ],
 };
+
+const STAGES = [
+  {
+    cap: "Stage 1", title: "Build cohort",
+    text: "Applies the cohort definition and assigns index dates. No model is trained. You can read the cohort before any analysis runs.",
+    steps: [{ rows: [
+      { id: "cohort-flow", file: "cohort_flow.csv", per: "one row per selection step, arm and group",
+        figure: { title: "Selection funnel", thumb: "funnel", desc: "Patients left after each criterion, and what each criterion removes." } },
+      { id: "cohort-distributions", file: "cohort_distributions.csv", per: "one row per variable, bin, arm and group",
+        figure: { title: "Cohort and follow-up", thumb: "histogram", desc: "Age, index date and follow-up time, exposed against control." } },
+      { id: "outcome-counts", file: "outcome_counts.csv", per: "one row per outcome, arm and group",
+        figure: { title: "Events per outcome", thumb: "events", desc: "Events and rates per arm. Marks outcomes with few events." } },
+      { id: "cohort-covariates", file: "covariates.csv", per: "one row per covariate and group · before columns only", hideSuffix: "_after",
+        figure: { title: "Baseline balance", thumb: "love-before", href: "balance.html#before", desc: "Love plot of the unadjusted cohort: how far exposed and control differ on each covariate." } },
+    ] }],
+  },
+  {
+    cap: "Stage 2", title: "Analyse",
+    text: "Trains the propensity and outcome model, then estimates the effects. Read the diagnostics before the effects.",
+    steps: [
+      { label: "Check first", rows: [
+        { id: "calibration", file: "calibration.csv", per: "one row per target, stage, bin and group",
+          figure: { title: "Calibration", thumb: "calibration", desc: "Predicted probability against observed rate, before and after calibration." } },
+        { id: "covariates", file: "covariates.csv", per: "one row per covariate and group · before and after",
+          figure: { title: "Covariate balance", thumb: "love", href: "balance.html", desc: "Love plot: standardised mean difference per covariate, before and after weighting." } },
+        { id: "propensity", file: "propensity_scores.csv", per: "one row per score bin, arm and group",
+          figure: { title: "Propensity overlap", thumb: "propensity", href: "propensity.html", desc: "Mirrored histogram of the propensity score for exposed and control, raw or weighted." } },
+        { id: "weights", file: "weight_distributions.csv", per: "one row per weight type, bin, arm and group",
+          figure: { title: "Weights", thumb: "weights", desc: "Inverse probability weights per arm. Shows extreme weights." } },
+      ] },
+      { label: "Then", rows: [
+        { id: "effects", file: "effects.csv", per: "one row per outcome, group, method and measure",
+          figure: { title: "Effect estimates", thumb: "forest", href: "effects.html", desc: "Forest and volcano plot with 95% confidence intervals, searchable by outcome." } },
+      ] },
+      { label: "Add-on, not designed yet", addon: true, rows: [
+        { file: "time_to_event.csv", per: "columns not defined",
+          figure: { title: "Survival curves", thumb: "survival", desc: "Time-to-event analysis for exposed and control." } },
+      ] },
+    ],
+  },
+  {
+    cap: "For developers", title: "Training run", developer: true,
+    text: "Not needed to read the results. Shows how the model trained and what you need to reproduce the run.",
+    steps: [{ rows: [
+      { id: "run", file: "run.json", per: "one file per run",
+        figure: { title: "Model card", thumb: "card", desc: "Versions, seeds, data sizes, model and training settings, metrics per fold." } },
+      { id: "training-curves", file: "training_curves.csv", per: "one row per fold, epoch, split, target and metric",
+        figure: { title: "Training curves", thumb: "curves", desc: "Loss and AUC per epoch for each fold, with the best epoch marked." } },
+    ] }],
+  },
+];
+
+function isJson(file) {
+  return file.endsWith(".json");
+}
+
+function fileHtml(row, addon) {
+  const label = `
+    <svg class="glyph" viewBox="0 0 26 30" aria-hidden="true"><use href="#table-glyph"/></svg>
+    <span><span class="name">${row.file}</span><span class="per">${row.per}</span></span>`;
+  if (addon) return `<div class="file"><div class="closed">${label}</div></div>`;
+  return `
+    <details class="file" id="${row.id}" data-file="${row.file}" data-hide-suffix="${row.hideSuffix ?? ""}">
+      <summary data-open-label="${isJson(row.file) ? "Show keys" : "Show columns"}">${label}</summary>
+      <div class="file-body"></div>
+    </details>`;
+}
+
+function figureHtml(figure, addon) {
+  const state = figure.href ? "Open figure" : addon ? "" : "Figure not built yet";
+  const content = `
+    <svg class="thumb" viewBox="0 0 96 60" aria-hidden="true"><use href="#thumb-${figure.thumb}"/></svg>
+    <span><span class="title">${figure.title}</span><br><span class="desc">${figure.desc}</span>
+      ${state ? `<span class="cap state">${state}</span>` : ""}</span>`;
+  return figure.href
+    ? `<a class="figure-card" href="${figure.href}">${content}</a>`
+    : `<div class="figure-card">${content}</div>`;
+}
+
+function stageHtml(stage) {
+  const steps = stage.steps.map((step) => `
+    ${step.label ? `<p class="cap step">${step.label}</p>` : ""}
+    ${step.rows.map((row) => `
+      <div class="emit${step.addon ? " addon" : ""}">
+        ${fileHtml(row, step.addon)}
+        <svg class="arrow" viewBox="0 0 64 16" aria-hidden="true"><use href="#arrow"/></svg>
+        ${figureHtml(row.figure, step.addon)}
+      </div>`).join("")}`).join("");
+  return `
+    <li class="stage${stage.developer ? " developer" : ""}">
+      <header><span class="cap">${stage.cap}</span><h2>${stage.title}</h2><p>${stage.text}</p></header>
+      ${steps}
+    </li>`;
+}
 
 function element(tag, text, className) {
   const node = document.createElement(tag);
@@ -298,13 +419,21 @@ function table(headers, rows, className) {
   return wrapper;
 }
 
-function columnsTable(columns) {
-  const wrapper = table(["Column", "Meaning"], columns);
+function namesTable(header, entries) {
+  const wrapper = table([header, "Meaning"], entries);
   wrapper.querySelectorAll("td:first-child").forEach((cell) => {
-    const code = element("code", cell.textContent);
-    cell.replaceChildren(code);
+    cell.replaceChildren(element("code", cell.textContent));
   });
   return wrapper;
+}
+
+function downloadLine(file, detail) {
+  const download = element("a", `Download data/${file} (${detail}, synthetic)`);
+  download.href = `data/${file}`;
+  download.download = file;
+  const line = element("p");
+  line.append(download);
+  return line;
 }
 
 async function fillFile(details) {
@@ -315,26 +444,29 @@ async function fillFile(details) {
   const columns = CONTRACT[file].filter(([name]) => !hiddenSuffix || !name.endsWith(hiddenSuffix));
   const body = details.querySelector(".file-body");
 
-  body.append(element("span", "Columns", "cap"), columnsTable(columns));
+  body.append(element("span", isJson(file) ? "Keys" : "Columns", "cap"), namesTable(isJson(file) ? "Key" : "Column", columns));
   if (hiddenSuffix) {
     body.append(element("p", `Stage 1 leaves the ${hiddenSuffix} columns empty. Stage 2 fills them.`));
   }
-  body.append(element("span", "Example rows", "cap"));
+  body.append(element("span", isJson(file) ? "Example file" : "Example rows", "cap"));
   try {
-    const rows = await BonsaiCsv.load(`data/${file}`);
-    const names = columns.map(([name]) => name);
-    body.append(table(names, rows.slice(0, EXAMPLE_ROW_COUNT).map((row) => names.map((name) => row[name])), "rows"));
-    const download = element("a", `Download data/${file} (${rows.length} rows, synthetic)`);
-    download.href = `data/${file}`;
-    download.download = file;
-    const downloadLine = element("p");
-    downloadLine.append(download);
-    body.append(downloadLine);
+    if (isJson(file)) {
+      const response = await fetch(`data/${file}`);
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      body.append(element("pre", await response.text()), downloadLine(file, "one run"));
+    } else {
+      const rows = await BonsaiCsv.load(`data/${file}`);
+      const names = columns.map(([name]) => name);
+      body.append(
+        table(names, rows.slice(0, EXAMPLE_ROW_COUNT).map((row) => names.map((name) => row[name])), "rows"),
+        downloadLine(file, `${rows.length} rows`));
+    }
   } catch (error) {
-    body.append(element("p", "The example rows did not load. Serve this folder with a web server, for example: python3 -m http.server"));
+    body.append(element("p", "The example did not load. Serve this folder with a web server, for example: python3 -m http.server"));
   }
 }
 
+document.getElementById("stages").insertAdjacentHTML("beforeend", STAGES.map(stageHtml).join(""));
 document.querySelectorAll("details.file").forEach((details) => {
   details.addEventListener("toggle", () => { if (details.open) fillFile(details); });
 });
