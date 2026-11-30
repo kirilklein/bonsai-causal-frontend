@@ -8,13 +8,7 @@
 <link rel="stylesheet" href="assets/site.css">
 <link rel="stylesheet" href="assets/figure.css">
 <style>
-  :root { --exposed: var(--out); --control: var(--req); }
-  .summary { margin: 0; color: var(--text-secondary); }
-  .summary b { color: var(--text-primary); }
-  .plot-scroll { overflow-x: auto; }
-  #plot { min-width: 560px; }
-  .legend i { border-radius: 2px; }
-  .arm-label { font-weight: 600; }
+  .card svg { min-width: 560px; }
 </style>
 </head>
 <body>
@@ -39,7 +33,7 @@
   <p class="summary" id="summary"></p>
 
   <div class="card" id="chart-card">
-    <div class="legend" id="legend"></div>
+    <div class="legend arm-legend"></div>
     <div class="plot-scroll">
       <svg id="plot" role="img" aria-label="Mirrored histogram of the propensity score: exposed above the axis, control below"></svg>
     </div>
@@ -52,191 +46,172 @@
     <input id="own-file" type="file" accept=".csv,text/csv">
     <span id="load-status" role="status"></span>
   </p>
+
+  <header id="weights">
+    <h2>Weights</h2>
+    <p class="lede">The inverse probability weights that follow from the propensity score, from <a href="index.html#weights"><code>weight_distributions.csv</code></a>. A few very large weights mean that a few patients carry the estimate.</p>
+  </header>
+
+  <div class="controls">
+    <label>Weight
+      <select id="weight-type">
+        <option value="ate_weight">ATE</option>
+        <option value="att_weight">ATT</option>
+      </select>
+    </label>
+  </div>
+
+  <p class="summary" id="weights-summary"></p>
+
+  <div class="card" id="weights-card">
+    <div class="legend arm-legend"></div>
+    <div class="plot-scroll">
+      <svg id="weights-plot" role="img" aria-label="Mirrored histogram of the weights: exposed above the axis, control below"></svg>
+    </div>
+    <div class="tooltip" id="weights-tooltip" hidden></div>
+    <p class="hint">Patients per weight bin. The last bin holds every weight above its lower edge.</p>
+  </div>
+
+  <p class="own-data">
+    <label for="own-weights-file">Load your own <code>weight_distributions.csv</code>. The file stays in this browser.</label>
+    <input id="own-weights-file" type="file" accept=".csv,text/csv">
+    <span id="weights-load-status" role="status"></span>
+  </p>
 </main>
 
 <script src="assets/csv.js"></script>
 <script src="assets/chart.js"></script>
 <script>
-const ARMS = [["exposed", "Exposed", "var(--exposed)"], ["control", "Control", "var(--control)"]];
-const MARGIN = { top: 14, right: 20, bottom: 44, left: 64 };
-const PLOT_HEIGHT = 420;
-const TICKS_PER_SIDE = 4;
+const state = { group: null, weighting: "count", weightType: "ate_weight" };
+let scoreRows = [];
+let weightRows = [];
 
-const state = { group: null, weighting: "count" };
-let allBins = [];
-let bins = [];
-let scaleX;
-let hoverBand;
-
-const card = document.getElementById("chart-card");
-const plot = document.getElementById("plot");
-const tooltip = document.getElementById("tooltip");
 const groupSelect = document.getElementById("group");
-const loadStatus = document.getElementById("load-status");
 
-function setData(rows) {
-  allBins = rows.map((row) => ({
+function armTotal(bins, arm) {
+  return bins.reduce((sum, bin) => sum + bin[arm], 0);
+}
+
+// Pairs the two arms of each bin: [{ low, high, exposed, control }]
+function pairArms(rows, valueOf) {
+  const bins = new Map();
+  for (const row of rows) {
+    if (!bins.has(row.low)) bins.set(row.low, { low: row.low, high: row.high, exposed: 0, control: 0 });
+    bins.get(row.low)[row.arm] = valueOf(row);
+  }
+  return [...bins.values()].sort((a, b) => a.low - b.low);
+}
+
+function scoreBins(measure) {
+  return pairArms(scoreRows.filter((row) => row.group === state.group), (row) => row[measure]);
+}
+
+function weightBins() {
+  return pairArms(
+    weightRows.filter((row) => row.group === state.group && row.variable === state.weightType), (row) => row.count);
+}
+
+function overlapShare(bins) {
+  const totals = { exposed: armTotal(bins, "exposed"), control: armTotal(bins, "control") };
+  return bins.reduce((sum, bin) => sum + Math.min(bin.exposed / totals.exposed, bin.control / totals.control), 0);
+}
+
+function renderScoreSummary() {
+  const raw = scoreBins("count");
+  const patients = document.createElement("b");
+  patients.textContent = HISTOGRAM_ARMS.map(([arm, label]) => `${label}: ${formatCount(armTotal(raw, arm))} patients`).join(" · ") + ".";
+  const weighted = state.weighting === "weightedCount" ? " after weighting" : "";
+  document.getElementById("summary").replaceChildren(
+    patients, ` The two binned distributions overlap by ${(overlapShare(scoreBins(state.weighting)) * 100).toFixed(0)}%${weighted}.`);
+}
+
+function renderWeightSummary(bins) {
+  const last = bins[bins.length - 1];
+  const summary = document.getElementById("weights-summary");
+  if (last.high !== null) { summary.replaceChildren(); return; }
+  const headline = document.createElement("b");
+  headline.textContent = `${formatCount(last.exposed + last.control)} patients have a weight above ${last.low}.`;
+  summary.replaceChildren(headline, ` Exposed: ${formatCount(last.exposed)}. Control: ${formatCount(last.control)}.`);
+}
+
+function binTitle(bin, digits) {
+  return bin.high === null ? `${bin.low.toFixed(digits)} and above` : `${bin.low.toFixed(digits)} – ${bin.high.toFixed(digits)}`;
+}
+
+const renderScores = histogramCard({
+  card: document.getElementById("chart-card"),
+  svg: document.getElementById("plot"),
+  tooltip: document.getElementById("tooltip"),
+  getBins: () => scoreBins(state.weighting),
+  getOptions: () => ({ axisTitle: "Propensity score", formatEdge: (edge) => edge.toFixed(1), tickEvery: 2 }),
+  afterDraw: renderScoreSummary,
+  describe(index) {
+    const raw = scoreBins("count")[index];
+    const weighted = scoreBins("weightedCount")[index];
+    return {
+      title: binTitle(raw, 2), subtitle: "Propensity score bin",
+      rows: [
+        ["Patients", formatCount(raw.exposed), formatCount(raw.control)],
+        ["Weighted", formatCount(weighted.exposed), formatCount(weighted.control)],
+      ],
+    };
+  },
+});
+
+const renderWeights = histogramCard({
+  card: document.getElementById("weights-card"),
+  svg: document.getElementById("weights-plot"),
+  tooltip: document.getElementById("weights-tooltip"),
+  getBins: weightBins,
+  getOptions: () => ({ height: 340, axisTitle: "Weight", formatEdge: (edge) => String(edge), tickEvery: 2 }),
+  afterDraw: renderWeightSummary,
+  describe(index) {
+    const bin = weightBins()[index];
+    return {
+      title: binTitle(bin, 1), subtitle: "Weight bin",
+      rows: [["Patients", formatCount(bin.exposed), formatCount(bin.control)]],
+    };
+  },
+});
+
+function render() {
+  renderScores();
+  renderWeights();
+}
+
+function setScores(rows) {
+  scoreRows = rows.map((row) => ({
     group: row.group, arm: row.arm, low: Number(row.bin_low), high: Number(row.bin_high),
     count: Number(row.count), weightedCount: Number(row.weighted_count),
   }));
-  const groups = [...new Set(allBins.map((bin) => bin.group))];
+  const groups = [...new Set(scoreRows.map((row) => row.group))];
   groupSelect.replaceChildren(...groups.map((group) => new Option(group, group)));
   state.group = groups[0];
   render();
 }
 
-function niceStep(maximum, tickCount) {
-  const rough = maximum / tickCount;
-  const magnitude = 10 ** Math.floor(Math.log10(rough));
-  return [1, 2, 5, 10].map((factor) => factor * magnitude).find((step) => step >= rough);
-}
-
-function formatCount(value) {
-  return value.toLocaleString("en", { maximumFractionDigits: 1 });
-}
-
-function armBins(arm) {
-  return bins.filter((bin) => bin.arm === arm);
-}
-
-function armTotal(arm, measure) {
-  return armBins(arm).reduce((sum, bin) => sum + bin[measure], 0);
-}
-
-function overlapShare() {
-  const shares = ARMS.map(([arm]) => {
-    const total = armTotal(arm, state.weighting);
-    return new Map(armBins(arm).map((bin) => [bin.low, bin[state.weighting] / total]));
-  });
-  let overlap = 0;
-  for (const [low, share] of shares[0]) overlap += Math.min(share, shares[1].get(low) ?? 0);
-  return overlap;
-}
-
-function renderSummary() {
-  const summary = document.getElementById("summary");
-  const patients = document.createElement("b");
-  patients.textContent = ARMS.map(([arm, label]) => `${label}: ${formatCount(armTotal(arm, "count"))} patients`).join(" · ") + ".";
-  const weighted = state.weighting === "weightedCount" ? " after weighting" : "";
-  summary.replaceChildren(patients, ` The two binned distributions overlap by ${(overlapShare() * 100).toFixed(0)}%${weighted}.`);
-}
-
-function renderLegend() {
-  document.getElementById("legend").replaceChildren(...ARMS.map(([, label, color]) => {
-    const entry = document.createElement("span");
-    const swatch = document.createElement("i");
-    swatch.style.background = color;
-    entry.append(swatch, label);
-    return entry;
+function setWeights(rows) {
+  weightRows = rows.map((row) => ({
+    variable: row.variable, group: row.group, arm: row.arm,
+    low: Number(row.bin_low), high: row.bin_high === "" ? null : Number(row.bin_high), count: Number(row.count),
   }));
+  renderWeights();
 }
 
-function render() {
-  bins = allBins.filter((bin) => bin.group === state.group);
-  if (bins.length === 0) return;
-  renderSummary();
-
-  const width = Math.max(plot.clientWidth, 560);
-  const plotRight = width - MARGIN.right;
-  const plotBottom = PLOT_HEIGHT - MARGIN.bottom;
-  const middle = (MARGIN.top + plotBottom) / 2;
-  const step = niceStep(Math.max(...bins.map((bin) => bin[state.weighting])), TICKS_PER_SIDE);
-  const yMax = Math.ceil(Math.max(...bins.map((bin) => bin[state.weighting])) / step) * step;
-  const xMin = Math.min(...bins.map((bin) => bin.low));
-  const xMax = Math.max(...bins.map((bin) => bin.high));
-  scaleX = (value) => MARGIN.left + ((value - xMin) / (xMax - xMin)) * (plotRight - MARGIN.left);
-  const barLength = (value) => (value / yMax) * (middle - MARGIN.top);
-
-  plot.setAttribute("viewBox", `0 0 ${width} ${PLOT_HEIGHT}`);
-  plot.setAttribute("height", PLOT_HEIGHT);
-  plot.replaceChildren();
-  hoverBand = svgElement("rect", { y: MARGIN.top, height: plotBottom - MARGIN.top, fill: "var(--hover-wash)", visibility: "hidden" }, plot);
-
-  for (let tick = step; tick <= yMax + 1e-9; tick += step) {
-    for (const direction of [-1, 1]) {
-      const y = middle + direction * barLength(tick);
-      svgElement("line", { x1: MARGIN.left, x2: plotRight, y1: y, y2: y, stroke: "var(--grid)" }, plot);
-      svgElement("text", { x: MARGIN.left - 8, y: y + 4, "text-anchor": "end", class: "tick-label" }, plot).textContent = formatCount(tick);
-    }
-  }
-  svgElement("text", { x: MARGIN.left - 8, y: middle + 4, "text-anchor": "end", class: "tick-label" }, plot).textContent = "0";
-
-  for (const [arm, , color] of ARMS) {
-    const direction = arm === "exposed" ? -1 : 1;
-    for (const bin of armBins(arm)) {
-      const length = barLength(bin[state.weighting]);
-      svgElement("rect", {
-        x: scaleX(bin.low) + 0.5, width: Math.max(scaleX(bin.high) - scaleX(bin.low) - 1, 1),
-        y: direction < 0 ? middle - length : middle, height: length, fill: color,
-      }, plot);
-    }
-  }
-  svgElement("line", { x1: MARGIN.left, x2: plotRight, y1: middle, y2: middle, stroke: "var(--text-primary)" }, plot);
-  svgElement("text", { x: plotRight - 4, y: MARGIN.top + 12, "text-anchor": "end", class: "row-label arm-label" }, plot).textContent = "Exposed";
-  svgElement("text", { x: plotRight - 4, y: plotBottom - 6, "text-anchor": "end", class: "row-label arm-label" }, plot).textContent = "Control";
-
-  for (let tick = 0; tick <= 10; tick++) {
-    const value = xMin + (tick / 10) * (xMax - xMin);
-    svgElement("text", { x: scaleX(value), y: plotBottom + 18, "text-anchor": "middle", class: "tick-label" }, plot).textContent = value.toFixed(1);
-  }
-  svgElement("text", { x: (MARGIN.left + plotRight) / 2, y: PLOT_HEIGHT - 8, "text-anchor": "middle", class: "axis-title" }, plot)
-    .textContent = "Propensity score";
-}
-
-function showTooltip(low, clientX, clientY) {
-  const inBin = ARMS.map(([arm, label]) => [label, armBins(arm).find((bin) => bin.low === low)]).filter(([, bin]) => bin);
-  if (inBin.length === 0) { hideTooltip(); return; }
-  const reference = inBin[0][1];
-  hoverBand.setAttribute("x", scaleX(reference.low));
-  hoverBand.setAttribute("width", scaleX(reference.high) - scaleX(reference.low));
-  hoverBand.setAttribute("visibility", "visible");
-
-  const title = document.createElement("div");
-  title.className = "code";
-  title.textContent = `${reference.low.toFixed(2)} – ${reference.high.toFixed(2)}`;
-  const subtitle = document.createElement("div");
-  subtitle.className = "name";
-  subtitle.textContent = "Propensity score bin";
-  const details = document.createElement("dl");
-  details.style.gridTemplateColumns = `repeat(${inBin.length + 1}, auto)`;
-  details.appendChild(document.createElement("dt"));
-  for (const [label] of inBin) {
-    const header = details.appendChild(document.createElement("dd"));
-    header.className = "cohort";
-    header.textContent = label;
-  }
-  for (const [term, measure] of [["Patients", "count"], ["Weighted", "weightedCount"]]) {
-    details.appendChild(document.createElement("dt")).textContent = term;
-    for (const [, bin] of inBin) details.appendChild(document.createElement("dd")).textContent = formatCount(bin[measure]);
-  }
-  tooltip.replaceChildren(title, subtitle, details);
-  tooltip.hidden = false;
-  placeTooltipIn(card, tooltip, clientX, clientY);
-}
-
-function hideTooltip() {
-  tooltip.hidden = true;
-  if (hoverBand) hoverBand.setAttribute("visibility", "hidden");
-}
-
-plot.addEventListener("pointermove", (event) => {
-  const pointerX = event.clientX - plot.getBoundingClientRect().left;
-  const bin = armBins(ARMS[0][0]).concat(armBins(ARMS[1][0]))
-    .find((candidate) => pointerX >= scaleX(candidate.low) && pointerX < scaleX(candidate.high));
-  if (bin) showTooltip(bin.low, event.clientX, event.clientY);
-  else hideTooltip();
-});
-plot.addEventListener("pointerleave", hideTooltip);
-
+document.querySelectorAll(".arm-legend").forEach(renderArmLegend);
 groupSelect.addEventListener("change", () => { state.group = groupSelect.value; render(); });
-document.getElementById("weighting").addEventListener("change", (event) => { state.weighting = event.target.value; render(); });
-document.getElementById("own-file").addEventListener("change", (event) => loadOwnCsv(event, setData, loadStatus));
+document.getElementById("weighting").addEventListener("change", (event) => { state.weighting = event.target.value; renderScores(); });
+document.getElementById("weight-type").addEventListener("change", (event) => { state.weightType = event.target.value; renderWeights(); });
+document.getElementById("own-file").addEventListener("change",
+  (event) => loadOwnCsv(event, setScores, document.getElementById("load-status")));
+document.getElementById("own-weights-file").addEventListener("change",
+  (event) => loadOwnCsv(event, setWeights, document.getElementById("weights-load-status")));
 
-renderLegend();
-new ResizeObserver(render).observe(card);
-BonsaiCsv.load("data/propensity_scores.csv").then(setData).catch(() => {
-  loadStatus.textContent = "The example data did not load. Serve this folder with a web server, or load a file.";
-});
+const loadFailed = "The example data did not load. Serve this folder with a web server, or load a file.";
+BonsaiCsv.load("data/propensity_scores.csv").then(setScores)
+  .catch(() => { document.getElementById("load-status").textContent = loadFailed; });
+BonsaiCsv.load("data/weight_distributions.csv").then(setWeights)
+  .catch(() => { document.getElementById("weights-load-status").textContent = loadFailed; });
 </script>
 </body>
 </html>

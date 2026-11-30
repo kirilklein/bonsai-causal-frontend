@@ -2,6 +2,7 @@ const SITE_PAGES = [
   { file: "overview.html", title: "Overview" },
   { file: "index.html", title: "Outputs" },
   { file: "funnel.html", title: "Selection funnel" },
+  { file: "cohort.html", title: "Cohort and follow-up" },
   { file: "balance.html", title: "Covariate balance" },
   { file: "propensity.html", title: "Propensity overlap" },
   { file: "effects.html", title: "Effect estimates" },
