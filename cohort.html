@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BONSAI Causal cohort and follow-up</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/figure.css">
+<style>
+  #cards { display: flex; flex-direction: column; gap: 14px; }
+  .card svg { min-width: 560px; }
+  .card .summary { margin: 0 4px 8px; }
+  .coverage-title { margin: 14px 4px 4px; font-weight: 600; }
+</style>
+</head>
+<body>
+<nav class="site-nav" aria-label="Site"></nav>
+<script src="assets/nav.js"></script>
+<main>
+  <header>
+    <h1>Cohort and follow-up</h1>
+    <p class="lede">Who is in the cohort and for how long, from <a href="index.html#cohort-distributions"><code>cohort_distributions.csv</code></a>. Each plot compares the exposed arm with the control arm. The example data is synthetic.</p>
+  </header>
+
+  <div class="controls">
+    <label>Group <select id="group"></select></label>
+    <label>Scale
+      <select id="scale">
+        <option value="share">Share of arm</option>
+        <option value="count">Patients</option>
+      </select>
+    </label>
+  </div>
+
+  <div id="cards"></div>
+
+  <p class="own-data">
+    <label for="own-file">Load your own <code>cohort_distributions.csv</code>. The file stays in this browser.</label>
+    <input id="own-file" type="file" accept=".csv,text/csv">
+    <span id="load-status" role="status"></span>
+  </p>
+</main>
+
+<script src="assets/csv.js"></script>
+<script src="assets/chart.js"></script>
+<script>
+const HISTOGRAM_HEIGHT = 320;
+const COVERAGE_HEIGHT = 210;
+const COVERAGE_MARGIN = { top: 12, bottom: 40 };
+
+function quarterLabel(isoDate) {
+  return `${isoDate.slice(0, 4)} Q${(Number(isoDate.slice(5, 7)) - 1) / 3 + 1}`;
+}
+
+const VARIABLES = [
+  {
+    key: "age", title: "Age at index date", axisTitle: "Age, years", tickEvery: 1,
+    formatEdge: String,
+    binTitle: (bin) => `${bin.low} – ${bin.high} years`,
+    summary(bins) {
+      const mean = (arm) => bins.reduce((sum, bin) => sum + bin[arm] * (Number(bin.low) + Number(bin.high)) / 2, 0) / armTotal(bins, arm);
+      return ["Mean age", `about ${mean("exposed").toFixed(0)} exposed, ${mean("control").toFixed(0)} control.`];
+    },
+  },
+  {
+    key: "index_date", title: "Index date", axisTitle: "Index date, by quarter", tickEvery: 4,
+    formatEdge: (edge) => edge.slice(0, 4),
+    binTitle: (bin) => quarterLabel(bin.low),
+    summary: (bins) => ["Median index date", `${quarterLabel(medianBin(bins, "exposed").low)} exposed, ${quarterLabel(medianBin(bins, "control").low)} control.`],
+  },
+  {
+    key: "follow_up_days", title: "Follow-up time", axisTitle: "Follow-up, days", tickEvery: 2, coverage: true,
+    formatEdge: (edge) => formatCount(Number(edge)),
+    binTitle: (bin) => `${formatCount(Number(bin.low))} – ${formatCount(Number(bin.high))} days`,
+    summary(bins) {
+      const range = (arm) => { const bin = medianBin(bins, arm); return `${formatCount(Number(bin.low))}–${formatCount(Number(bin.high))} days`; };
+      return ["Median follow-up", `${range("exposed")} exposed, ${range("control")} control.`];
+    },
+  },
+];
+
+const state = { group: null, scale: "share" };
+let rows = [];
+const groupSelect = document.getElementById("group");
+
+function armTotal(bins, arm) {
+  return bins.reduce((sum, bin) => sum + bin[arm], 0);
+}
+
+function medianBin(bins, arm) {
+  const half = armTotal(bins, arm) / 2;
+  let cumulative = 0;
+  return bins.find((bin) => (cumulative += bin[arm]) >= half);
+}
+
+// Patients per bin for both arms, in file order: [{ low, high, exposed, control }]
+function countBins(variable) {
+  const bins = new Map();
+  for (const row of rows) {
+    if (row.variable !== variable || row.group !== state.group) continue;
+    if (!bins.has(row.bin_low)) bins.set(row.bin_low, { low: row.bin_low, high: row.bin_high, exposed: 0, control: 0 });
+    bins.get(row.bin_low)[row.arm] = Number(row.count);
+  }
+  return [...bins.values()];
+}
+
+function shareOfArm(bins) {
+  const totals = { exposed: armTotal(bins, "exposed"), control: armTotal(bins, "control") };
+  return bins.map((bin) => ({ ...bin, exposed: (100 * bin.exposed) / totals.exposed, control: (100 * bin.control) / totals.control }));
+}
+
+function formatPercent(value) {
+  return `${formatCount(value)}%`;
+}
+
+function drawCoverage(svg, bins, geometry, variable) {
+  const width = Math.max(svg.clientWidth, 560);
+  const plotBottom = COVERAGE_HEIGHT - COVERAGE_MARGIN.bottom;
+  const left = geometry.edgeX(0);
+  const scaleY = (percent) => plotBottom - (percent / 100) * (plotBottom - COVERAGE_MARGIN.top);
+  svg.setAttribute("viewBox", `0 0 ${width} ${COVERAGE_HEIGHT}`);
+  svg.setAttribute("height", COVERAGE_HEIGHT);
+  svg.replaceChildren();
+
+  for (const percent of [0, 25, 50, 75, 100]) {
+    svgElement("line", { x1: left, x2: geometry.plotRight, y1: scaleY(percent), y2: scaleY(percent), stroke: "var(--grid)" }, svg);
+    svgElement("text", { x: left - 8, y: scaleY(percent) + 4, "text-anchor": "end", class: "tick-label" }, svg).textContent = `${percent}%`;
+  }
+  bins.forEach((bin, index) => {
+    if (index % variable.tickEvery !== 0) return;
+    svgElement("text", { x: geometry.edgeX(index), y: plotBottom + 18, "text-anchor": "middle", class: "tick-label" }, svg)
+      .textContent = variable.formatEdge(bin.low);
+  });
+  svgElement("text", { x: geometry.plotRight, y: plotBottom + 18, "text-anchor": "middle", class: "tick-label" }, svg)
+    .textContent = variable.formatEdge(bins[bins.length - 1].high);
+  svgElement("text", { x: (left + geometry.plotRight) / 2, y: COVERAGE_HEIGHT - 6, "text-anchor": "middle", class: "axis-title" }, svg)
+    .textContent = variable.axisTitle;
+
+  for (const [arm, , color] of HISTOGRAM_ARMS) {
+    const total = armTotal(bins, arm);
+    let remaining = total;
+    const points = [`${geometry.edgeX(0)},${scaleY(100)}`];
+    bins.forEach((bin, index) => {
+      remaining -= bin[arm];
+      points.push(`${geometry.edgeX(index + 1)},${scaleY((100 * remaining) / total)}`);
+    });
+    svgElement("polyline", { points: points.join(" "), fill: "none", stroke: color, "stroke-width": 2.5 }, svg);
+  }
+}
+
+const renderers = VARIABLES.map((variable) => {
+  const card = document.createElement("div");
+  card.className = "card";
+  card.id = variable.key;
+  card.innerHTML = `
+    <h2>${variable.title}</h2>
+    <p class="summary"></p>
+    <div class="legend arm-legend"></div>
+    <div class="plot-scroll"><svg class="histogram" role="img" aria-label="${variable.title}: exposed above the axis, control below"></svg></div>
+    ${variable.coverage ? `
+      <p class="coverage-title">Patients still under follow-up</p>
+      <div class="plot-scroll"><svg class="coverage" role="img" aria-label="Share of each arm still under follow-up over time"></svg></div>` : ""}
+    <div class="tooltip" hidden></div>`;
+  document.getElementById("cards").append(card);
+  renderArmLegend(card.querySelector(".arm-legend"));
+
+  const displayBins = () => (state.scale === "share" ? shareOfArm(countBins(variable.key)) : countBins(variable.key));
+  return histogramCard({
+    card,
+    svg: card.querySelector(".histogram"),
+    tooltip: card.querySelector(".tooltip"),
+    getBins: displayBins,
+    getOptions: () => ({
+      height: HISTOGRAM_HEIGHT, axisTitle: variable.axisTitle, formatEdge: variable.formatEdge, tickEvery: variable.tickEvery,
+      formatValue: state.scale === "share" ? formatPercent : formatCount,
+    }),
+    afterDraw(bins, geometry) {
+      const counts = countBins(variable.key);
+      const [term, text] = variable.summary(counts);
+      const label = document.createElement("b");
+      label.textContent = `${term}:`;
+      card.querySelector(".summary").replaceChildren(label, ` ${text}`);
+      if (variable.coverage) drawCoverage(card.querySelector(".coverage"), counts, geometry, variable);
+    },
+    describe(index) {
+      const counts = countBins(variable.key)[index];
+      const shares = shareOfArm(countBins(variable.key))[index];
+      return {
+        title: variable.binTitle(counts), subtitle: variable.title,
+        rows: [
+          ["Patients", formatCount(counts.exposed), formatCount(counts.control)],
+          ["Share of arm", `${shares.exposed.toFixed(1)}%`, `${shares.control.toFixed(1)}%`],
+        ],
+      };
+    },
+  });
+});
+
+function render() {
+  renderers.forEach((renderCard) => renderCard());
+}
+
+function setData(loadedRows) {
+  rows = loadedRows;
+  const groups = [...new Set(rows.map((row) => row.group))];
+  groupSelect.replaceChildren(...groups.map((group) => new Option(group, group)));
+  state.group = groups[0];
+  render();
+}
+
+groupSelect.addEventListener("change", () => { state.group = groupSelect.value; render(); });
+document.getElementById("scale").addEventListener("change", (event) => { state.scale = event.target.value; render(); });
+const loadStatus = document.getElementById("load-status");
+document.getElementById("own-file").addEventListener("change", (event) => loadOwnCsv(event, setData, loadStatus));
+BonsaiCsv.load("data/cohort_distributions.csv").then(setData).catch(() => {
+  loadStatus.textContent = "The example data did not load. Serve this folder with a web server, or load a file.";
+});
+</script>
+</body>
+</html>

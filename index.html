@@ -313,7 +313,7 @@ const STAGES = [
       { id: "cohort-flow", file: "cohort_flow.csv", per: "one row per selection step, arm and group",
         figure: { title: "Selection funnel", thumb: "funnel", href: "funnel.html", desc: "Patients left after each criterion, and what each criterion removes." } },
       { id: "cohort-distributions", file: "cohort_distributions.csv", per: "one row per variable, bin, arm and group",
-        figure: { title: "Cohort and follow-up", thumb: "histogram", desc: "Age, index date and follow-up time, exposed against control." } },
+        figure: { title: "Cohort and follow-up", thumb: "histogram", href: "cohort.html", desc: "Age, index date and follow-up time, exposed against control." } },
       { id: "outcome-counts", file: "outcome_counts.csv", per: "one row per outcome, arm and group",
         figure: { title: "Events per outcome", thumb: "events", desc: "Events and rates per arm. Marks outcomes with few events." } },
       { id: "cohort-covariates", file: "covariates.csv", per: "one row per covariate and group · before columns only", hideSuffix: "_after",
@@ -332,7 +332,7 @@ const STAGES = [
         { id: "propensity", file: "propensity_scores.csv", per: "one row per score bin, arm and group",
           figure: { title: "Propensity overlap", thumb: "propensity", href: "propensity.html", desc: "Mirrored histogram of the propensity score for exposed and control, raw or weighted." } },
         { id: "weights", file: "weight_distributions.csv", per: "one row per weight type, bin, arm and group",
-          figure: { title: "Weights", thumb: "weights", desc: "Inverse probability weights per arm. Shows extreme weights." } },
+          figure: { title: "Weights", thumb: "weights", href: "propensity.html#weights", desc: "Inverse probability weights per arm. Shows extreme weights." } },
       ] },
       { label: "Then", rows: [
         { id: "effects", file: "effects.csv", per: "one row per outcome, group, method and measure",

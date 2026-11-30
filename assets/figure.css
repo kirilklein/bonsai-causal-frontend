@@ -52,3 +52,11 @@ button:hover { background: var(--hover-wash); }
 .tooltip dt { color: var(--text-secondary); }
 .tooltip dd { margin: 0; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
 .tooltip dd.cohort { color: var(--text-secondary); font-weight: 400; }
+
+:root { --exposed: var(--out); --control: var(--req); }
+.summary { margin: 0; color: var(--text-secondary); max-width: 90ch; }
+.summary b { color: var(--text-primary); }
+.plot-scroll { overflow-x: auto; }
+.arm-legend i { border-radius: 2px; }
+.arm-label { font-weight: 600; }
+.card h2 { margin: 2px 4px 8px; font-size: 16px; }
