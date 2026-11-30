@@ -311,7 +311,7 @@ const STAGES = [
     text: "Applies the cohort definition and assigns index dates. No model is trained. You can read the cohort before any analysis runs.",
     steps: [{ rows: [
       { id: "cohort-flow", file: "cohort_flow.csv", per: "one row per selection step, arm and group",
-        figure: { title: "Selection funnel", thumb: "funnel", desc: "Patients left after each criterion, and what each criterion removes." } },
+        figure: { title: "Selection funnel", thumb: "funnel", href: "funnel.html", desc: "Patients left after each criterion, and what each criterion removes." } },
       { id: "cohort-distributions", file: "cohort_distributions.csv", per: "one row per variable, bin, arm and group",
         figure: { title: "Cohort and follow-up", thumb: "histogram", desc: "Age, index date and follow-up time, exposed against control." } },
       { id: "outcome-counts", file: "outcome_counts.csv", per: "one row per outcome, arm and group",
