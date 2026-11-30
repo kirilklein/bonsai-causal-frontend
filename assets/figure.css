@@ -1,0 +1,54 @@
+:root {
+  --text-primary: var(--ink);
+  --text-secondary: var(--muted);
+  --grid: var(--line);
+  --axis: var(--muted);
+  --border: var(--line);
+  --hover-wash: rgba(11, 11, 11, 0.06);
+}
+@media (prefers-color-scheme: dark) {
+  :root { --hover-wash: rgba(255, 255, 255, 0.08); }
+}
+
+main { gap: 14px; font-size: 14px; }
+.controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.controls label { color: var(--text-secondary); display: flex; gap: 6px; align-items: center; }
+.own-data { color: var(--text-secondary); font-size: 13px; display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; }
+.own-data input { border: 0; padding: 0; background: none; }
+input, button, select {
+  font: inherit;
+  color: var(--text-primary);
+  background: var(--surface);
+  border: 1px solid var(--axis);
+  border-radius: 6px;
+  padding: 7px 10px;
+}
+button { cursor: pointer; }
+button:hover { background: var(--hover-wash); }
+.match-count { color: var(--text-secondary); }
+
+.card { position: relative; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; color: var(--text-secondary); font-size: 12px; padding: 2px 4px 8px; }
+.legend span { display: inline-flex; align-items: center; gap: 5px; }
+.legend i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+.legend b { color: var(--text-primary); font-weight: 400; }
+.hint { color: var(--text-secondary); font-size: 12px; margin: 10px 4px 0; }
+
+.card svg { display: block; width: 100%; cursor: crosshair; }
+.card svg text { font: 12px var(--body); }
+.row-label { fill: var(--text-primary); font-variant-numeric: tabular-nums; }
+.tick-label { fill: var(--text-secondary); font-variant-numeric: tabular-nums; }
+.axis-title { fill: var(--text-secondary); }
+
+.tooltip {
+  position: absolute; z-index: 4; pointer-events: none;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.18);
+  padding: 10px 12px; max-width: 360px;
+}
+.tooltip .code { font-weight: 700; font-size: 15px; }
+.tooltip .name { color: var(--text-secondary); margin: 2px 0 8px; }
+.tooltip dl { display: grid; gap: 3px 16px; margin: 0; }
+.tooltip dt { color: var(--text-secondary); }
+.tooltip dd { margin: 0; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+.tooltip dd.cohort { color: var(--text-secondary); font-weight: 400; }

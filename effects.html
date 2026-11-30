@@ -6,14 +6,9 @@
 <title>BONSAI Causal effect estimates</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/figure.css">
 <style>
   :root {
-    --text-primary: var(--ink);
-    --text-secondary: var(--muted);
-    --grid: var(--line);
-    --axis: var(--muted);
-    --border: var(--line);
-    --hover-wash: rgba(11, 11, 11, 0.06);
     --not-significant: #a3a3a3;
     --higher-1: #f4b3b3;
     --higher-2: #e56e6f;
@@ -24,7 +19,6 @@
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --hover-wash: rgba(255, 255, 255, 0.08);
       --not-significant: #6b6b6b;
       --higher-1: #8a2c2d;
       --higher-2: #eb6263;
@@ -34,30 +28,14 @@
       --lower-3: #84b9f3;
     }
   }
-  main { gap: 14px; font-size: 14px; }
-  .controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
-  .own-data { color: var(--text-secondary); font-size: 13px; display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; }
-  .own-data input { border: 0; padding: 0; background: none; }
   .search { position: relative; flex: 1 1 320px; max-width: 460px; }
-  input, button, select {
-    font: inherit;
-    color: var(--text-primary);
-    background: var(--surface);
-    border: 1px solid var(--axis);
-    border-radius: 6px;
-    padding: 7px 10px;
-  }
-  .search input { width: 100%; box-sizing: border-box; }
-  .controls label { color: var(--text-secondary); display: flex; gap: 6px; align-items: center; }
+  .search input { width: 100%; }
   .controls input[type="number"] { width: 56px; }
-  button { cursor: pointer; }
-  button:hover { background: var(--hover-wash); }
   .view-toggle { display: flex; }
   .view-toggle button { border-radius: 0; }
   .view-toggle button:first-child { border-radius: 6px 0 0 6px; }
   .view-toggle button:last-child { border-radius: 0 6px 6px 0; border-left: 0; }
   .view-toggle button[aria-pressed="true"] { background: var(--text-primary); color: var(--surface); }
-  .match-count { color: var(--text-secondary); }
   .suggestions {
     position: absolute; z-index: 5; left: 0; right: 0; top: calc(100% + 4px);
     margin: 0; padding: 4px; list-style: none;
@@ -69,38 +47,9 @@
   .suggestions li.active, .suggestions li:hover { background: var(--hover-wash); }
   .suggestions .code { font-weight: 600; font-variant-numeric: tabular-nums; min-width: 52px; }
   .suggestions .name { color: var(--text-secondary); }
-  .card {
-    position: relative;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 12px;
-  }
-  .legend { display: flex; flex-wrap: wrap; gap: 6px 18px; color: var(--text-secondary); font-size: 12px; padding: 2px 4px 8px; }
-  .legend span { display: inline-flex; align-items: center; gap: 5px; }
-  .legend i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
-  .legend b { color: var(--text-primary); font-weight: 400; }
   .forest-scroll { max-height: 70vh; overflow-y: auto; scrollbar-gutter: stable; }
   .forest-axis { position: sticky; top: 0; z-index: 1; background: var(--surface); }
-  .row-label { fill: var(--text-primary); font-variant-numeric: tabular-nums; }
-  svg { display: block; width: 100%; cursor: crosshair; }
-  svg text { font: 12px var(--body); }
-  .tick-label { fill: var(--text-secondary); font-variant-numeric: tabular-nums; }
-  .axis-title { fill: var(--text-secondary); }
   .point-label { fill: var(--text-primary); paint-order: stroke; stroke: var(--surface); stroke-width: 3px; }
-  .tooltip {
-    position: absolute; z-index: 4; pointer-events: none;
-    background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
-    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.18);
-    padding: 10px 12px; max-width: 360px;
-  }
-  .tooltip .code { font-weight: 700; font-size: 15px; }
-  .tooltip .name { color: var(--text-secondary); margin: 2px 0 8px; }
-  .tooltip dl { display: grid; gap: 3px 16px; margin: 0; }
-  .tooltip dd.cohort { color: var(--text-secondary); font-weight: 400; }
-  .tooltip dt { color: var(--text-secondary); }
-  .tooltip dd { margin: 0; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
-  .hint { color: var(--text-secondary); font-size: 12px; margin: 10px 4px 0; }
 </style>
 </head>
 <body>
@@ -108,6 +57,7 @@
   <a class="brand" href="index.html">bonsai-causal</a>
   <a href="overview.html">Overview</a>
   <a href="index.html">Outputs</a>
+  <a href="balance.html">Balance</a>
   <a href="effects.html" aria-current="page">Effects</a>
 </nav>
 <main>
@@ -162,8 +112,8 @@
 </main>
 
 <script src="assets/csv.js"></script>
+<script src="assets/chart.js"></script>
 <script>
-const SVG_NAMESPACE = "http://www.w3.org/2000/svg";
 const SIGNIFICANCE_THRESHOLD = 0.05;
 const HOVER_RADIUS_PIXELS = 24;
 const MAX_SUGGESTIONS = 12;
@@ -265,13 +215,6 @@ const loadStatus = document.getElementById("load-status");
 let scaleX, scaleY, hoverRing;
 let forestScaleX, forestBand, forestRows = [];
 
-function svgElement(tag, attributes, parent) {
-  const element = document.createElementNS(SVG_NAMESPACE, tag);
-  for (const [key, value] of Object.entries(attributes)) element.setAttribute(key, value);
-  if (parent) parent.appendChild(element);
-  return element;
-}
-
 function pointColor(point) {
   if (point.pValue >= SIGNIFICANCE_THRESHOLD) return "var(--not-significant)";
   const tier = point.pValue < 0.001 ? 3 : point.pValue < 0.01 ? 2 : 1;
@@ -328,12 +271,6 @@ function placeLabels(labelled, plotRight, plotBottom) {
     placements.push({ point, x: box.x, y: box.y + 11 });
   }
   return placements;
-}
-
-function niceBounds(values, step, padding) {
-  const low = Math.floor((Math.min(...values) - padding) / step) * step;
-  const high = Math.ceil((Math.max(...values) + padding) / step) * step;
-  return [low, high];
 }
 
 function render() {
@@ -551,12 +488,7 @@ function fillTooltip(point) {
 }
 
 function placeTooltip(clientX, clientY) {
-  const cardBox = chartCard.getBoundingClientRect();
-  const anchorX = clientX - cardBox.left;
-  const anchorY = clientY - cardBox.top;
-  const placeLeft = anchorX + 16 + tooltip.offsetWidth > cardBox.width;
-  tooltip.style.left = `${placeLeft ? anchorX - 16 - tooltip.offsetWidth : anchorX + 16}px`;
-  tooltip.style.top = `${Math.max(4, Math.min(anchorY - 20, cardBox.height - tooltip.offsetHeight - 4))}px`;
+  placeTooltipIn(chartCard, tooltip, clientX, clientY);
 }
 
 function showHover(point, pointerClientX) {
@@ -783,12 +715,7 @@ document.querySelectorAll(".view-toggle button").forEach((button) => {
 
 measureSelect.addEventListener("change", () => { state.measure = measureSelect.value; hideHover(); buildPoints(); render(); });
 methodSelect.addEventListener("change", () => { state.method = methodSelect.value; hideHover(); buildPoints(); render(); });
-document.getElementById("own-file").addEventListener("change", async (event) => {
-  const file = event.target.files[0];
-  if (!file) return;
-  setData(BonsaiCsv.parse(await file.text()));
-  loadStatus.textContent = `Showing ${file.name}.`;
-});
+document.getElementById("own-file").addEventListener("change", (event) => loadOwnCsv(event, setData, loadStatus));
 
 new ResizeObserver(render).observe(chartCard);
 setView(state.view);

@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BONSAI Causal covariate balance</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/figure.css">
+<style>
+  :root { --balanced: var(--out); --imbalanced: #b8520f; }
+  @media (prefers-color-scheme: dark) {
+    :root { --imbalanced: #f2a25c; }
+  }
+  .search { flex: 1 1 260px; max-width: 380px; }
+  .search input { width: 100%; }
+  .controls input[type="checkbox"] { padding: 0; }
+  .summary { margin: 0; color: var(--text-secondary); }
+  .summary b { color: var(--text-primary); }
+  .plot-scroll { overflow-x: auto; }
+  #plot { min-width: 620px; }
+  .legend i.before { background: var(--surface); border: 1.5px solid var(--text-secondary); }
+</style>
+</head>
+<body>
+<nav class="site-nav" aria-label="Site">
+  <a class="brand" href="index.html">bonsai-causal</a>
+  <a href="overview.html">Overview</a>
+  <a href="index.html">Outputs</a>
+  <a href="balance.html" aria-current="page">Balance</a>
+  <a href="effects.html">Effects</a>
+</nav>
+<main>
+  <header>
+    <h1>Covariate balance</h1>
+    <p class="lede">One row per covariate, from <a href="index.html#covariates"><code>covariates.csv</code></a>. The plot shows how far exposed and control differ, before and after weighting. The example data is synthetic.</p>
+  </header>
+
+  <div class="controls">
+    <label>Group <select id="group"></select></label>
+    <label>Sort by
+      <select id="sort">
+        <option value="before">Imbalance before</option>
+        <option value="after">Imbalance after</option>
+        <option value="name">Name</option>
+      </select>
+    </label>
+    <label><input id="show-after" type="checkbox" checked> After weighting</label>
+    <div class="search">
+      <input id="search-input" type="search" autocomplete="off" spellcheck="false"
+             placeholder="Filter covariates, e.g. statin" aria-label="Filter covariates">
+    </div>
+  </div>
+
+  <p class="summary" id="summary"></p>
+
+  <div class="card" id="chart-card">
+    <div class="legend" id="legend"></div>
+    <div class="plot-scroll">
+      <svg id="plot" role="img" aria-label="Love plot: absolute standardised mean difference per covariate, before and after weighting"></svg>
+    </div>
+    <div class="tooltip" id="tooltip" hidden></div>
+    <p class="hint">Absolute standardised mean difference between exposed and control. The dashed line marks 0.1. Hover a row for the means.</p>
+  </div>
+
+  <p class="own-data">
+    <label for="own-file">Load your own <code>covariates.csv</code>. The file stays in this browser.</label>
+    <input id="own-file" type="file" accept=".csv,text/csv">
+    <span id="load-status" role="status"></span>
+  </p>
+</main>
+
+<script src="assets/csv.js"></script>
+<script src="assets/chart.js"></script>
+<script>
+const BALANCE_THRESHOLD = 0.1;
+const ROW_HEIGHT = 22;
+const MARGIN = { top: 30, right: 24, bottom: 10, left: 250 };
+
+const state = { group: null, sort: "before", query: "", showAfter: location.hash !== "#before" };
+let covariates = [];
+let visibleRows = [];
+let scaleX;
+let hoverBand;
+
+const card = document.getElementById("chart-card");
+const plot = document.getElementById("plot");
+const tooltip = document.getElementById("tooltip");
+const groupSelect = document.getElementById("group");
+const showAfterInput = document.getElementById("show-after");
+const loadStatus = document.getElementById("load-status");
+
+function armStats(row, suffix) {
+  if (row[`smd_${suffix}`] === "") return null;
+  const value = (name) => Number(row[`${name}_${suffix}`]);
+  return {
+    meanExposed: value("mean_exposed"), meanControl: value("mean_control"),
+    sdExposed: value("sd_exposed"), sdControl: value("sd_control"), smd: value("smd"),
+  };
+}
+
+function setData(rows) {
+  covariates = rows.map((row) => ({
+    key: row.covariate, name: row.covariate_name, group: row.group, type: row.type,
+    before: armStats(row, "before"), after: armStats(row, "after"),
+  }));
+  const groups = [...new Set(covariates.map((covariate) => covariate.group))];
+  groupSelect.replaceChildren(...groups.map((group) => new Option(group, group)));
+  state.group = groups[0];
+  render();
+}
+
+function imbalance(covariate, side) {
+  return covariate[side] ? Math.abs(covariate[side].smd) : 0;
+}
+
+const SORTS = {
+  before: (a, b) => imbalance(b, "before") - imbalance(a, "before"),
+  after: (a, b) => imbalance(b, "after") - imbalance(a, "after"),
+  name: (a, b) => a.name.localeCompare(b.name),
+};
+
+function renderSummary(inGroup, hasAfter) {
+  const above = (side) => inGroup.filter((covariate) => imbalance(covariate, side) > BALANCE_THRESHOLD).length;
+  const summary = document.getElementById("summary");
+  const count = document.createElement("b");
+  count.textContent = `${inGroup.length} covariates.`;
+  const text = hasAfter
+    ? ` Above ${BALANCE_THRESHOLD}: ${above("before")} before weighting, ${above("after")} after.`
+    : ` Above ${BALANCE_THRESHOLD}: ${above("before")} before weighting. This file has no after columns.`;
+  summary.replaceChildren(count, text);
+}
+
+function renderLegend(drawAfter) {
+  const entries = [["before", "Before weighting"]];
+  if (drawAfter) entries.push(["var(--balanced)", `After, within ${BALANCE_THRESHOLD}`], ["var(--imbalanced)", `After, above ${BALANCE_THRESHOLD}`]);
+  const legend = document.getElementById("legend");
+  legend.replaceChildren(...entries.map(([color, text]) => {
+    const entry = document.createElement("span");
+    const swatch = document.createElement("i");
+    if (color === "before") swatch.className = "before";
+    else swatch.style.background = color;
+    entry.append(swatch, text);
+    return entry;
+  }));
+}
+
+function render() {
+  const inGroup = covariates.filter((covariate) => covariate.group === state.group);
+  if (inGroup.length === 0) return;
+  const hasAfter = inGroup.some((covariate) => covariate.after);
+  const drawAfter = hasAfter && state.showAfter;
+  showAfterInput.disabled = !hasAfter;
+  renderSummary(inGroup, hasAfter);
+  renderLegend(drawAfter);
+
+  const query = state.query.trim().toLowerCase();
+  visibleRows = inGroup
+    .filter((covariate) => !query || covariate.name.toLowerCase().includes(query) || covariate.key.includes(query))
+    .sort(SORTS[state.sort]);
+
+  const width = Math.max(plot.clientWidth, 620);
+  const height = MARGIN.top + visibleRows.length * ROW_HEIGHT + MARGIN.bottom;
+  const plotRight = width - MARGIN.right;
+  const largest = Math.max(...inGroup.flatMap((covariate) => [imbalance(covariate, "before"), imbalance(covariate, "after")]));
+  const step = largest > 1 ? 0.2 : 0.1;
+  const xMax = Math.max(niceBounds([largest], step, 0.02)[1], 2 * BALANCE_THRESHOLD);
+  scaleX = (value) => MARGIN.left + (value / xMax) * (plotRight - MARGIN.left);
+
+  plot.setAttribute("viewBox", `0 0 ${width} ${height}`);
+  plot.setAttribute("height", height);
+  plot.replaceChildren();
+  hoverBand = svgElement("rect", { x: 0, width, height: ROW_HEIGHT, fill: "var(--hover-wash)", visibility: "hidden" }, plot);
+
+  for (let tick = 0; tick <= xMax + 1e-9; tick += step) {
+    svgElement("line", { x1: scaleX(tick), x2: scaleX(tick), y1: MARGIN.top - 6, y2: height - MARGIN.bottom, stroke: "var(--grid)" }, plot);
+    svgElement("text", { x: scaleX(tick), y: 16, "text-anchor": "middle", class: "tick-label" }, plot).textContent = tick.toFixed(1);
+  }
+  svgElement("line", {
+    x1: scaleX(BALANCE_THRESHOLD), x2: scaleX(BALANCE_THRESHOLD), y1: MARGIN.top - 6, y2: height - MARGIN.bottom,
+    stroke: "var(--text-secondary)", "stroke-dasharray": "5 4",
+  }, plot);
+
+  visibleRows.forEach((covariate, index) => {
+    const y = MARGIN.top + index * ROW_HEIGHT + ROW_HEIGHT / 2;
+    svgElement("text", { x: MARGIN.left - 12, y: y + 4, "text-anchor": "end", class: "row-label" }, plot).textContent = covariate.name;
+    const beforeX = scaleX(imbalance(covariate, "before"));
+    if (drawAfter && covariate.after) {
+      const afterValue = imbalance(covariate, "after");
+      svgElement("line", { x1: beforeX, x2: scaleX(afterValue), y1: y, y2: y, stroke: "var(--axis)", "stroke-width": 1 }, plot);
+      svgElement("circle", {
+        cx: scaleX(afterValue), cy: y, r: 4.5,
+        fill: afterValue > BALANCE_THRESHOLD ? "var(--imbalanced)" : "var(--balanced)",
+      }, plot);
+    }
+    svgElement("circle", { cx: beforeX, cy: y, r: 4, fill: "var(--surface)", stroke: "var(--text-secondary)", "stroke-width": 1.5 }, plot);
+  });
+}
+
+function formatMean(covariate, value) {
+  return covariate.type === "binary" ? `${(value * 100).toFixed(1)}%` : value.toFixed(2);
+}
+
+function showTooltip(covariate, index, clientX) {
+  hoverBand.setAttribute("y", MARGIN.top + index * ROW_HEIGHT);
+  hoverBand.setAttribute("visibility", "visible");
+  const sides = [["Before", covariate.before], ["After", covariate.after]].filter(([, stats]) => stats);
+  const lines = [
+    ["Exposed", (stats) => formatMean(covariate, stats.meanExposed)],
+    ["Control", (stats) => formatMean(covariate, stats.meanControl)],
+    ["SD exposed", (stats) => stats.sdExposed.toFixed(2)],
+    ["SD control", (stats) => stats.sdControl.toFixed(2)],
+    ["SMD", (stats) => stats.smd.toFixed(3).replace("-", "−")],
+  ];
+  const title = document.createElement("div");
+  title.className = "code";
+  title.textContent = covariate.name;
+  const subtitle = document.createElement("div");
+  subtitle.className = "name";
+  subtitle.textContent = covariate.type === "binary" ? "Binary, shown as a fraction" : "Numeric";
+  const details = document.createElement("dl");
+  details.style.gridTemplateColumns = `repeat(${sides.length + 1}, auto)`;
+  details.appendChild(document.createElement("dt"));
+  for (const [sideName] of sides) {
+    const header = details.appendChild(document.createElement("dd"));
+    header.className = "cohort";
+    header.textContent = sideName;
+  }
+  for (const [term, format] of lines) {
+    details.appendChild(document.createElement("dt")).textContent = term;
+    for (const [, stats] of sides) details.appendChild(document.createElement("dd")).textContent = format(stats);
+  }
+  tooltip.replaceChildren(title, subtitle, details);
+  tooltip.hidden = false;
+  const plotBox = plot.getBoundingClientRect();
+  placeTooltipIn(card, tooltip, clientX, plotBox.top + MARGIN.top + index * ROW_HEIGHT + ROW_HEIGHT / 2);
+}
+
+function hideTooltip() {
+  tooltip.hidden = true;
+  if (hoverBand) hoverBand.setAttribute("visibility", "hidden");
+}
+
+plot.addEventListener("pointermove", (event) => {
+  const index = Math.floor((event.clientY - plot.getBoundingClientRect().top - MARGIN.top) / ROW_HEIGHT);
+  if (visibleRows[index]) showTooltip(visibleRows[index], index, event.clientX);
+  else hideTooltip();
+});
+plot.addEventListener("pointerleave", hideTooltip);
+
+groupSelect.addEventListener("change", () => { state.group = groupSelect.value; render(); });
+document.getElementById("sort").addEventListener("change", (event) => { state.sort = event.target.value; render(); });
+document.getElementById("search-input").addEventListener("input", (event) => { state.query = event.target.value; render(); });
+showAfterInput.checked = state.showAfter;
+showAfterInput.addEventListener("change", () => { state.showAfter = showAfterInput.checked; render(); });
+document.getElementById("own-file").addEventListener("change", (event) => loadOwnCsv(event, setData, loadStatus));
+
+new ResizeObserver(render).observe(card);
+BonsaiCsv.load("data/covariates.csv").then(setData).catch(() => {
+  loadStatus.textContent = "The example data did not load. Serve this folder with a web server, or load a file.";
+});
+</script>
+</body>
+</html>
