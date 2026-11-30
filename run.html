@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BONSAI Causal training run</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/figure.css">
+<style>
+  :root { --train: var(--text-secondary); --val: var(--out); }
+  .run-line { margin: 0; color: var(--text-secondary); }
+  .run-line b { color: var(--text-primary); }
+  .sections { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+  .sections .card.reproduce { border-color: var(--out); }
+  .sections dl { display: grid; grid-template-columns: auto auto; gap: 4px 16px; margin: 0 4px 4px; }
+  .sections dt { font-family: var(--mono); font-size: 12.5px; color: var(--text-secondary); }
+  .sections dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+  .folds table { font-size: 13.5px; }
+  .folds th { text-transform: none; letter-spacing: 0; font-family: var(--mono); font-size: 12px; }
+  .panels { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 8px 20px; }
+  .panels h3 { margin: 4px 4px 0; font-size: 14px; }
+  .legend i.train { height: 0; width: 16px; border-radius: 0; border-top: 2px dashed var(--train); }
+  .legend i.val { height: 0; width: 16px; border-radius: 0; border-top: 2px solid var(--val); }
+</style>
+</head>
+<body>
+<nav class="site-nav" aria-label="Site"></nav>
+<script src="assets/nav.js"></script>
+<main>
+  <header>
+    <h1>Training run</h1>
+    <p class="lede">For developers. The model card from <a href="index.html#run"><code>run.json</code></a> holds what you need to reproduce the run. The curves from <a href="index.html#training-curves"><code>training_curves.csv</code></a> show whether the model converged. The example data is synthetic.</p>
+  </header>
+
+  <p class="run-line" id="run-line"></p>
+  <div class="sections" id="sections"></div>
+  <div class="card folds" id="folds" hidden>
+    <h2>Folds</h2>
+    <div class="tablewrap" id="folds-table"></div>
+  </div>
+
+  <header id="curves">
+    <h2>Training curves</h2>
+  </header>
+
+  <div class="controls">
+    <label>AUC target <select id="target"></select></label>
+  </div>
+
+  <div class="card" id="chart-card">
+    <div class="legend" id="legend"></div>
+    <div class="panels" id="panels"></div>
+    <div class="tooltip" id="tooltip" hidden></div>
+    <p class="hint">One line per fold. The dot marks the best epoch of the fold, taken from <code>run.json</code>. Training stops a few epochs after it. Hover a panel for the values at one epoch.</p>
+  </div>
+
+  <p class="own-data">
+    <label for="own-run">Load your own <code>run.json</code>.</label>
+    <input id="own-run" type="file" accept=".json,application/json">
+    <label for="own-curves">Load your own <code>training_curves.csv</code>.</label>
+    <input id="own-curves" type="file" accept=".csv,text/csv">
+    <span id="load-status" role="status">The files stay in this browser.</span>
+  </p>
+</main>
+
+<script src="assets/csv.js"></script>
+<script src="assets/chart.js"></script>
+<script>
+const REPRODUCE_SECTIONS = ["bonsai_causal", "environment", "seeds"];
+const PANELS = [
+  { metric: "loss", title: "Loss", splits: ["train", "val"], target: () => "all" },
+  { metric: "roc_auc", title: "ROC AUC, validation", splits: ["val"], target: () => state.target },
+  { metric: "pr_auc", title: "PR AUC, validation", splits: ["val"], target: () => state.target },
+];
+const PANEL_HEIGHT = 260;
+const MARGIN = { top: 10, right: 12, bottom: 36, left: 44 };
+
+const state = { target: null };
+let run = null;
+let curves = [];
+const hoverTargets = [];
+
+const card = document.getElementById("chart-card");
+const tooltip = document.getElementById("tooltip");
+const targetSelect = document.getElementById("target");
+const loadStatus = document.getElementById("load-status");
+
+function element(tag, text, className) {
+  const node = document.createElement(tag);
+  if (text !== undefined) node.textContent = text;
+  if (className) node.className = className;
+  return node;
+}
+
+// Flattens nested settings to [dotted key, value] pairs.
+function flatten(value, prefix = "") {
+  if (value === null || typeof value !== "object") return [[prefix, value]];
+  if (Array.isArray(value)) return [[prefix, value.join(", ")]];
+  return Object.entries(value).flatMap(([key, inner]) => flatten(inner, prefix ? `${prefix}.${key}` : key));
+}
+
+function renderRun() {
+  const scalars = Object.entries(run).filter(([, value]) => value === null || typeof value !== "object");
+  const runLine = document.getElementById("run-line");
+  runLine.replaceChildren(...scalars.flatMap(([key, value]) => [element("b", `${key}: `), `${value}   `]));
+
+  const sections = Object.entries(run).filter(([key, value]) => value && typeof value === "object" && key !== "folds");
+  const reproduce = sections.filter(([key]) => REPRODUCE_SECTIONS.includes(key));
+  const others = sections.filter(([key]) => !REPRODUCE_SECTIONS.includes(key));
+  document.getElementById("sections").replaceChildren(...[...reproduce, ...others].map(([key, value]) => {
+    const section = element("div", undefined, REPRODUCE_SECTIONS.includes(key) ? "card reproduce" : "card");
+    section.append(element("h2", key));
+    const list = section.appendChild(element("dl"));
+    for (const [name, entry] of flatten(value)) list.append(element("dt", name), element("dd", String(entry)));
+    return section;
+  }));
+
+  const folds = Array.isArray(run.folds) ? run.folds : [];
+  document.getElementById("folds").hidden = folds.length === 0;
+  if (folds.length) {
+    const columns = [...new Set(folds.flatMap((fold) => Object.keys(fold)))];
+    const table = element("table");
+    const header = table.appendChild(element("thead")).appendChild(element("tr"));
+    columns.forEach((column) => header.append(element("th", column)));
+    const body = table.appendChild(element("tbody"));
+    for (const fold of folds) {
+      const row = body.appendChild(element("tr"));
+      columns.forEach((column) => row.append(element("td", String(fold[column] ?? ""))));
+    }
+    document.getElementById("folds-table").replaceChildren(table);
+  }
+  renderCurves();
+}
+
+function bestEpoch(fold) {
+  const entry = (run?.folds ?? []).find((candidate) => Number(candidate.fold) === fold);
+  return entry ? Number(entry.best_epoch) : null;
+}
+
+function series(metric, split, target) {
+  const byFold = new Map();
+  for (const point of curves) {
+    if (point.metric !== metric || point.split !== split || point.target !== target) continue;
+    if (!byFold.has(point.fold)) byFold.set(point.fold, []);
+    byFold.get(point.fold).push(point);
+  }
+  for (const points of byFold.values()) points.sort((a, b) => a.epoch - b.epoch);
+  return byFold;
+}
+
+function renderCurves() {
+  if (curves.length === 0) return;
+  const lastEpoch = Math.max(...curves.map((point) => point.epoch));
+  hoverTargets.length = 0;
+  document.getElementById("panels").replaceChildren(...PANELS.map((panel) => {
+    const wrapper = element("div");
+    wrapper.append(element("h3", panel.title));
+    const svg = svgElement("svg", { role: "img", "aria-label": `${panel.title} per epoch, one line per fold` }, wrapper);
+    return Object.assign(wrapper, { panel, svg });
+  }));
+
+  for (const wrapper of document.getElementById("panels").children) {
+    const { panel, svg } = wrapper;
+    const target = panel.target();
+    const lines = panel.splits.map((split) => [split, series(panel.metric, split, target)]);
+    const values = lines.flatMap(([, byFold]) => [...byFold.values()].flat().map((point) => point.value));
+    if (values.length === 0) continue;
+
+    const width = Math.max(svg.clientWidth, 280);
+    const plotRight = width - MARGIN.right;
+    const plotBottom = PANEL_HEIGHT - MARGIN.bottom;
+    const step = niceStep(Math.max(...values) - Math.min(...values), 4);
+    const [yMin, yMax] = niceBounds(values, step, 0);
+    const scaleX = (epoch) => MARGIN.left + ((epoch - 1) / Math.max(lastEpoch - 1, 1)) * (plotRight - MARGIN.left);
+    const scaleY = (value) => plotBottom - ((value - yMin) / (yMax - yMin)) * (plotBottom - MARGIN.top);
+    svg.setAttribute("viewBox", `0 0 ${width} ${PANEL_HEIGHT}`);
+    svg.setAttribute("height", PANEL_HEIGHT);
+
+    for (let tick = yMin; tick <= yMax + step * 1e-6; tick += step) {
+      svgElement("line", { x1: MARGIN.left, x2: plotRight, y1: scaleY(tick), y2: scaleY(tick), stroke: "var(--grid)" }, svg);
+      svgElement("text", { x: MARGIN.left - 6, y: scaleY(tick) + 4, "text-anchor": "end", class: "tick-label" }, svg).textContent = tick.toFixed(2);
+    }
+    for (let epoch = 1; epoch <= lastEpoch; epoch += 2) {
+      svgElement("text", { x: scaleX(epoch), y: plotBottom + 16, "text-anchor": "middle", class: "tick-label" }, svg).textContent = epoch;
+    }
+    svgElement("text", { x: (MARGIN.left + plotRight) / 2, y: PANEL_HEIGHT - 4, "text-anchor": "middle", class: "axis-title" }, svg).textContent = "Epoch";
+    const guide = svgElement("line", { y1: MARGIN.top, y2: plotBottom, stroke: "var(--text-secondary)", visibility: "hidden" }, svg);
+
+    for (const [split, byFold] of lines) {
+      for (const [fold, points] of byFold) {
+        svgElement("polyline", {
+          points: points.map((point) => `${scaleX(point.epoch)},${scaleY(point.value)}`).join(" "),
+          fill: "none", stroke: `var(--${split})`, "stroke-width": 1.5, opacity: 0.85,
+          ...(split === "train" ? { "stroke-dasharray": "5 4" } : {}),
+        }, svg);
+        const best = points.find((point) => point.epoch === bestEpoch(fold));
+        if (split === "val" && best) {
+          svgElement("circle", { cx: scaleX(best.epoch), cy: scaleY(best.value), r: 4, fill: "var(--val)", stroke: "var(--surface)", "stroke-width": 1.5 }, svg);
+        }
+      }
+    }
+    hoverTargets.push({ svg, guide, scaleX, lastEpoch, panel, lines, left: MARGIN.left, right: plotRight });
+  }
+
+  for (const hover of hoverTargets) {
+    hover.svg.addEventListener("pointermove", (event) => showEpoch(hover, event));
+    hover.svg.addEventListener("pointerleave", () => { tooltip.hidden = true; hover.guide.setAttribute("visibility", "hidden"); });
+  }
+}
+
+function showEpoch(hover, event) {
+  const pointerX = event.clientX - hover.svg.getBoundingClientRect().left;
+  const share = (pointerX - hover.left) / (hover.right - hover.left);
+  const epoch = Math.min(Math.max(Math.round(share * (hover.lastEpoch - 1)) + 1, 1), hover.lastEpoch);
+  hover.guide.setAttribute("x1", hover.scaleX(epoch));
+  hover.guide.setAttribute("x2", hover.scaleX(epoch));
+  hover.guide.setAttribute("visibility", "visible");
+
+  const folds = [...new Set(hover.lines.flatMap(([, byFold]) => [...byFold.keys()]))].sort((a, b) => a - b);
+  const details = element("dl");
+  details.style.gridTemplateColumns = `repeat(${hover.lines.length + 1}, auto)`;
+  details.append(element("dt"));
+  hover.lines.forEach(([split]) => details.append(element("dd", split, "cohort")));
+  for (const fold of folds) {
+    details.append(element("dt", `Fold ${fold}`));
+    for (const [, byFold] of hover.lines) {
+      const point = (byFold.get(fold) ?? []).find((candidate) => candidate.epoch === epoch);
+      details.append(element("dd", point ? point.value.toFixed(4) : "–"));
+    }
+  }
+  tooltip.replaceChildren(element("div", `Epoch ${epoch}`, "code"), element("div", hover.panel.title, "name"), details);
+  tooltip.hidden = false;
+  placeTooltipIn(card, tooltip, event.clientX, event.clientY);
+}
+
+function setRun(loaded) {
+  run = loaded;
+  renderRun();
+}
+
+function setCurves(rows) {
+  curves = rows.map((row) => ({
+    fold: Number(row.fold), epoch: Number(row.epoch), split: row.split,
+    target: row.target, metric: row.metric, value: Number(row.value),
+  }));
+  const targets = [...new Set(curves.filter((point) => point.metric !== "loss").map((point) => point.target))];
+  targetSelect.replaceChildren(...targets.map((target) => new Option(target, target)));
+  state.target = targets[0];
+  renderCurves();
+}
+
+document.getElementById("legend").replaceChildren(...[["train", "Training"], ["val", "Validation"]].map(([split, label]) => {
+  const entry = element("span");
+  entry.append(element("i", undefined, split), label);
+  return entry;
+}));
+targetSelect.addEventListener("change", () => { state.target = targetSelect.value; renderCurves(); });
+document.getElementById("own-curves").addEventListener("change", (event) => loadOwnCsv(event, setCurves, loadStatus));
+document.getElementById("own-run").addEventListener("change", async (event) => {
+  const file = event.target.files[0];
+  if (!file) return;
+  setRun(JSON.parse(await file.text()));
+  loadStatus.textContent = `Showing ${file.name}.`;
+});
+
+new ResizeObserver(renderCurves).observe(card);
+const loadFailed = "The example data did not load. Serve this folder with a web server, or load the files.";
+fetch("data/run.json").then((response) => response.json()).then(setRun).catch(() => { loadStatus.textContent = loadFailed; });
+BonsaiCsv.load("data/training_curves.csv").then(setCurves).catch(() => { loadStatus.textContent = loadFailed; });
+</script>
+</body>
+</html>

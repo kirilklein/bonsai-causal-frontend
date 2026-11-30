@@ -2,7 +2,7 @@
 
 A frontend for [bonsai-causal](https://github.com/kirilklein/bonsai-causal), which estimates the effect of an exposure on outcomes from electronic health records.
 
-**Status:** the site shows the data contract and seven figure pages: selection funnel, cohort and follow-up, events per outcome, calibration, covariate balance, propensity overlap with weights, and effect estimates. All data is synthetic.
+**Status:** the site shows the data contract and eight figure pages: selection funnel, cohort and follow-up, events per outcome, calibration, covariate balance, propensity overlap with weights, effect estimates, and the training run. All data is synthetic.
 
 Live site: <https://kirilklein.github.io/bonsai-causal-frontend/>
 
@@ -19,10 +19,9 @@ Live site: <https://kirilklein.github.io/bonsai-causal-frontend/>
 | [`balance.html`](balance.html) | Love plot of `covariates.csv`: imbalance per covariate, before and after weighting. |
 | [`propensity.html`](propensity.html) | Mirrored histogram of `propensity_scores.csv`: exposed above, control below, raw or weighted. Below it, the weights from `weight_distributions.csv`. |
 | [`effects.html`](effects.html) | Forest and volcano plot of `effects.csv`. You can load your own file; it stays in the browser. |
+| [`run.html`](run.html) | For developers: the model card from `run.json` and the training curves from `training_curves.csv`. |
 
 The contract is the set of aggregate files in [`data/`](data): nine CSV tables and `run.json`. The outputs map lists each one with its columns. bonsai-causal does not write them in this shape yet.
-
-Two of the files have no figure yet: `training_curves.csv` and `run.json`.
 
 Run it locally:
 

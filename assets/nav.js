@@ -8,6 +8,7 @@ const SITE_PAGES = [
   { file: "balance.html", title: "Covariate balance" },
   { file: "propensity.html", title: "Propensity overlap" },
   { file: "effects.html", title: "Effect estimates" },
+  { file: "run.html", title: "Training run" },
 ];
 const HUB_PAGE_COUNT = 2;
 
