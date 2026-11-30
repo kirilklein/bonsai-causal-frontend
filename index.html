@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BONSAI Causal map</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one figure read left to right: three inputs, bonsai-causal, two outputs; a collapsed lookup table underneath. */
+:root {
+  --bg: #f2f5f2;
+  --surface: #ffffff;
+  --ink: #17231d;
+  --muted: #5b6a62;
+  --line: #c9d3cd;
+  --req: #2a6a48;
+  --req-soft: #e3f0e8;
+  --out: #3a4bb0;
+  --out-soft: #e6e9fa;
+  --display: "Space Grotesk", "Avenir Next", "Segoe UI", sans-serif;
+  --body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #101512; --surface: #18201b; --ink: #e3ebe6; --muted: #94a39a; --line: #34423b;
+    --req: #7fca9d; --req-soft: #1c2e24; --out: #a3aeff; --out-soft: #20254a;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #101512; --surface: #18201b; --ink: #e3ebe6; --muted: #94a39a; --line: #34423b;
+  --req: #7fca9d; --req-soft: #1c2e24; --out: #a3aeff; --out-soft: #20254a;
+}
+body {
+  background: var(--bg); color: var(--ink);
+  font-family: var(--body); font-size: 15px; line-height: 1.55;
+  padding-block: 40px 56px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+main { max-width: 1040px; margin: 0 auto; display: flex; flex-direction: column; gap: 28px; }
+h1 { font-family: var(--display); font-weight: 600; font-size: 30px; line-height: 1.15; margin: 0; text-wrap: balance; }
+h2 { font-family: var(--display); font-weight: 600; font-size: 18px; margin: 0; }
+.lede { max-width: 65ch; margin: 8px 0 0; color: var(--muted); }
+figure { margin: 0; display: flex; flex-direction: column; gap: 12px; }
+.scroll { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; }
+.scroll svg { display: block; width: 100%; min-width: 780px; height: auto; }
+figcaption { color: var(--muted); font-size: 13.5px; max-width: 80ch; }
+
+/* SVG */
+svg text { font-family: var(--body); fill: var(--ink); }
+.t { font-size: 14px; font-weight: 600; }
+.s { font-size: 12px; fill: var(--muted); }
+.cap { font-size: 10.5px; font-weight: 600; letter-spacing: .09em; fill: var(--muted); }
+.data { fill: var(--surface); stroke: var(--ink); stroke-width: 1.3; }
+.reqbox { fill: var(--req-soft); stroke: var(--req); stroke-width: 1.3; }
+.optbox { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 5 4; }
+.outbox { fill: var(--out-soft); stroke: var(--out); stroke-width: 1.6; }
+.t.out { fill: var(--out); }
+.bb { fill: var(--ink); }
+svg text.bb-t { fill: var(--bg); font-family: var(--display); font-size: 19px; font-weight: 600; }
+details { border-top: 1px solid var(--line); padding-top: 14px; }
+summary { cursor: pointer; font-family: var(--display); font-weight: 600; font-size: 18px; }
+summary:focus-visible { outline: 2px solid var(--req); outline-offset: 4px; }
+details .stamp { margin: 10px 0 16px; color: var(--muted); font-size: 13.5px; max-width: 70ch; }
+.a-flow { stroke: var(--ink); stroke-width: 1.4; fill: none; }
+.a-req { stroke: var(--req); stroke-width: 1.4; fill: none; }
+.a-opt { stroke: var(--muted); stroke-width: 1.3; fill: none; stroke-dasharray: 5 4; }
+.a-out { stroke: var(--out); stroke-width: 1.6; fill: none; }
+.h-flow { fill: var(--ink); } .h-req { fill: var(--req); } .h-opt { fill: var(--muted); } .h-out { fill: var(--out); }
+
+.tablewrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; min-width: 720px; font-size: 14px; }
+th { text-align: left; font-size: 11.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 600; padding: 0 16px 8px 0; border-bottom: 1px solid var(--ink); }
+td { vertical-align: top; padding: 10px 16px 10px 0; border-bottom: 1px solid var(--line); }
+td:first-child { font-weight: 600; white-space: nowrap; }
+td code, p code { font-family: var(--mono); font-size: 12.5px; }
+tr.opt td:first-child { font-weight: 500; }
+.tag { font-size: 11px; font-weight: 600; letter-spacing: .04em; padding: 1px 7px; border-radius: 3px; white-space: nowrap; }
+.tag.req { color: var(--req); background: var(--req-soft); }
+.tag.opt { color: var(--muted); border: 1px dashed var(--muted); }
+.tag.out { color: var(--out); background: var(--out-soft); }
+section { display: flex; flex-direction: column; gap: 12px; }
+</style>
+<style>body { margin: 0; } [hidden] { display: none !important; }</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>BONSAI Causal: what goes in, what comes out</h1>
+    <p class="lede">Three things go in at the start: patient data, a study definition and training settings. Two things come out: effect estimates and the diagnostics that tell you whether to trust them.</p>
+  </header>
+
+  <figure>
+    <div class="scroll">
+      <svg viewBox="0 0 960 400" role="img" aria-label="Three inputs enter bonsai-causal: patient event data, the cohort and study definition, and model and training settings that have defaults. Two outputs leave it: effect estimates and diagnostics.">
+        <defs>
+          <marker id="m-flow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L8 4 L0 8 z" class="h-flow"/></marker>
+          <marker id="m-req" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L8 4 L0 8 z" class="h-req"/></marker>
+          <marker id="m-opt" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L8 4 L0 8 z" class="h-opt"/></marker>
+          <marker id="m-out" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L8 4 L0 8 z" class="h-out"/></marker>
+        </defs>
+
+        <text x="20" y="22" class="cap">IN</text>
+        <text x="680" y="62" class="cap" style="fill:var(--out)">OUT</text>
+
+        <!-- inputs -->
+        <rect x="20" y="34" width="260" height="72" rx="4" class="data"/>
+        <text x="36" y="62" class="t">Patient event data</text>
+        <text x="36" y="84" class="s">MEDS format: one row per patient event</text>
+
+        <rect x="20" y="126" width="260" height="138" rx="4" class="reqbox"/>
+        <text x="36" y="154" class="t">Cohort + study definition</text>
+        <text x="36" y="178" class="s">exposure and outcome codes</text>
+        <text x="36" y="197" class="s">inclusion and exclusion criteria</text>
+        <text x="36" y="216" class="s">study period and follow-up windows</text>
+        <text x="36" y="235" class="s">estimand: ATE, ATT or ATC</text>
+
+        <rect x="20" y="284" width="260" height="90" rx="4" class="optbox"/>
+        <text x="36" y="312" class="t">Model + training settings</text>
+        <text x="36" y="334" class="s">tokeniser, pretraining, finetuning,</text>
+        <text x="36" y="353" class="s">bootstrap count · defaults work</text>
+
+        <polyline points="280,70 330,70 330,150 378,150" class="a-flow" marker-end="url(#m-flow)"/>
+        <line x1="280" y1="195" x2="378" y2="195" class="a-req" marker-end="url(#m-req)"/>
+        <polyline points="280,329 330,329 330,240 378,240" class="a-opt" marker-end="url(#m-opt)"/>
+
+        <!-- bonsai-causal -->
+        <rect x="380" y="95" width="200" height="200" rx="6" class="bb"/>
+        <text x="480" y="201" text-anchor="middle" class="bb-t">bonsai-causal</text>
+
+        <!-- outputs -->
+        <polyline points="580,165 630,165 630,125 678,125" class="a-out" marker-end="url(#m-out)"/>
+        <polyline points="580,225 630,225 630,265 678,265" class="a-out" marker-end="url(#m-out)"/>
+
+        <rect x="680" y="72" width="260" height="106" rx="4" class="outbox"/>
+        <text x="696" y="100" class="t out">Effect estimates</text>
+        <text x="696" y="123" class="s">one row per outcome and method:</text>
+        <text x="696" y="142" class="s">effect, 95% CI, std error,</text>
+        <text x="696" y="161" class="s">risk if exposed and if not</text>
+
+        <rect x="680" y="218" width="260" height="94" rx="4" class="outbox"/>
+        <text x="696" y="246" class="t out">Diagnostics</text>
+        <text x="696" y="269" class="s">cohort statistics, calibration,</text>
+        <text x="696" y="288" class="s">propensity overlap, covariate balance</text>
+      </svg>
+    </div>
+    <figcaption>The solid green input is the one you must write for each study. The dashed input has usable defaults.</figcaption>
+  </figure>
+
+  <details id="config-map">
+    <summary>Where each input lives</summary>
+    <p class="stamp">Checked against the repository on 30 November 2026. Config paths can move; treat this table as a starting point.</p>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Input</th><th>What you decide</th><th>Config file under <code>corebehrt/configs/causal/</code></th><th></th></tr></thead>
+        <tbody>
+          <tr><td>Patient event data</td><td>A MEDS dataset with its splits</td><td><code>paths.data</code> / <code>paths.meds</code> in each config</td><td><span class="tag req">required</span></td></tr>
+          <tr><td>Exposure definition</td><td>The codes that mark the treatment</td><td><code>outcomes.yaml</code> (entry <code>EXPOSURE</code>)</td><td><span class="tag req">required</span></td></tr>
+          <tr><td>Outcome definitions</td><td>The codes for each outcome, one entry per outcome, plus code combinations in a time window</td><td><code>outcomes.yaml</code></td><td><span class="tag req">required</span></td></tr>
+          <tr><td>Cohort definition</td><td>Inclusion and exclusion as logical expressions over codes, age and lab values</td><td><code>select_cohort_full/definitions.yaml</code></td><td><span class="tag req">required</span></td></tr>
+          <tr><td>Study period</td><td>Data start and end, minimum lookback, minimum follow-up, how control index dates are matched</td><td><code>select_cohort_full/extract.yaml</code></td><td><span class="tag req">required</span></td></tr>
+          <tr><td>Follow-up windows</td><td>The window that decides exposure, the window in which outcomes count, censoring, death delay</td><td><code>finetune/prepare/simple.yaml</code></td><td><span class="tag req">required</span></td></tr>
+          <tr><td>Estimand</td><td>ATE, ATT or ATC, and the estimators: IPW, AIPW, TMLE, TMLE_TH</td><td><code>estimate.yaml</code></td><td><span class="tag req">required</span></td></tr>
+          <tr class="opt"><td>Training settings</td><td>Tokeniser, pretraining, model head, trainer, bootstrap count, common-support threshold</td><td><code>prepare_and_pretrain/*.yaml</code>, <code>finetune/simple.yaml</code>, <code>finetune/calibrate.yaml</code>, <code>estimate.yaml</code></td><td><span class="tag opt">defaults</span></td></tr>
+          <tr><td>Effect estimates</td><td>One row per outcome and method</td><td><code>outputs/causal/estimate/&lt;run&gt;/estimate_results.csv</code></td><td><span class="tag out">output</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
+</main>
+</body>
+</html>
