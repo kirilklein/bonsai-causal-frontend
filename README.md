@@ -2,7 +2,30 @@
 
 A frontend for [bonsai-causal](https://github.com/kirilklein/bonsai-causal), which estimates the effect of an exposure on outcomes from electronic health records.
 
-**Status:** ideas only. The one thing in this repo so far is the input/output map in [`index.html`](index.html).
+**Status:** the site shows the data contract. The figures are not built yet. All data is synthetic.
+
+## The site
+
+| Page | Shows |
+|---|---|
+| [`overview.html`](overview.html) | What goes into bonsai-causal and what comes out. |
+| [`index.html`](index.html) | The two stages, the three CSV files they write, and the figure each file feeds. Open a file to see its columns and example rows. |
+
+The contract is three aggregate tables in [`data/`](data): `effects.csv`, `covariates.csv` and `propensity_scores.csv`. bonsai-causal does not write them in this shape yet.
+
+Run it locally:
+
+```bash
+python3 -m http.server
+```
+
+Then open <http://localhost:8000>. The pages load the CSV files with `fetch`, so they need a web server.
+
+Regenerate the example data:
+
+```bash
+python3 scripts/generate_example_data.py
+```
 
 ```mermaid
 flowchart LR

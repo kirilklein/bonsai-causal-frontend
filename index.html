@@ -3,173 +3,344 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>BONSAI Causal map</title>
+<title>BONSAI Causal outputs</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="assets/site.css">
 <style>
-/* Layout: one figure read left to right: three inputs, bonsai-causal, two outputs; a collapsed lookup table underneath. */
-:root {
-  --bg: #f2f5f2;
-  --surface: #ffffff;
-  --ink: #17231d;
-  --muted: #5b6a62;
-  --line: #c9d3cd;
-  --req: #2a6a48;
-  --req-soft: #e3f0e8;
-  --out: #3a4bb0;
-  --out-soft: #e6e9fa;
-  --display: "Space Grotesk", "Avenir Next", "Segoe UI", sans-serif;
-  --body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    color-scheme: dark;
-    --bg: #101512; --surface: #18201b; --ink: #e3ebe6; --muted: #94a39a; --line: #34423b;
-    --req: #7fca9d; --req-soft: #1c2e24; --out: #a3aeff; --out-soft: #20254a;
-  }
-}
-:root[data-theme="dark"] {
-  color-scheme: dark;
-  --bg: #101512; --surface: #18201b; --ink: #e3ebe6; --muted: #94a39a; --line: #34423b;
-  --req: #7fca9d; --req-soft: #1c2e24; --out: #a3aeff; --out-soft: #20254a;
-}
-body {
-  background: var(--bg); color: var(--ink);
-  font-family: var(--body); font-size: 15px; line-height: 1.55;
-  padding-block: 40px 56px;
-  padding-left: max(16px, env(safe-area-inset-left, 0px));
-  padding-right: max(16px, env(safe-area-inset-right, 0px));
-}
-main { max-width: 1040px; margin: 0 auto; display: flex; flex-direction: column; gap: 28px; }
-h1 { font-family: var(--display); font-weight: 600; font-size: 30px; line-height: 1.15; margin: 0; text-wrap: balance; }
-h2 { font-family: var(--display); font-weight: 600; font-size: 18px; margin: 0; }
-.lede { max-width: 65ch; margin: 8px 0 0; color: var(--muted); }
-figure { margin: 0; display: flex; flex-direction: column; gap: 12px; }
-.scroll { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; }
-.scroll svg { display: block; width: 100%; min-width: 780px; height: auto; }
-figcaption { color: var(--muted); font-size: 13.5px; max-width: 80ch; }
+.cap { font-size: 11px; font-weight: 600; letter-spacing: 0.09em; text-transform: uppercase; color: var(--muted); }
+.synthetic { margin: 10px 0 0; font-size: 13.5px; color: var(--muted); }
 
-/* SVG */
-svg text { font-family: var(--body); fill: var(--ink); }
-.t { font-size: 14px; font-weight: 600; }
-.s { font-size: 12px; fill: var(--muted); }
-.cap { font-size: 10.5px; font-weight: 600; letter-spacing: .09em; fill: var(--muted); }
-.data { fill: var(--surface); stroke: var(--ink); stroke-width: 1.3; }
-.reqbox { fill: var(--req-soft); stroke: var(--req); stroke-width: 1.3; }
-.optbox { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 5 4; }
-.outbox { fill: var(--out-soft); stroke: var(--out); stroke-width: 1.6; }
-.t.out { fill: var(--out); }
-.bb { fill: var(--ink); }
-svg text.bb-t { fill: var(--bg); font-family: var(--display); font-size: 19px; font-weight: 600; }
-details { border-top: 1px solid var(--line); padding-top: 14px; }
-summary { cursor: pointer; font-family: var(--display); font-weight: 600; font-size: 18px; }
-summary:focus-visible { outline: 2px solid var(--req); outline-offset: 4px; }
-details .stamp { margin: 10px 0 16px; color: var(--muted); font-size: 13.5px; max-width: 70ch; }
-.a-flow { stroke: var(--ink); stroke-width: 1.4; fill: none; }
-.a-req { stroke: var(--req); stroke-width: 1.4; fill: none; }
-.a-opt { stroke: var(--muted); stroke-width: 1.3; fill: none; stroke-dasharray: 5 4; }
-.a-out { stroke: var(--out); stroke-width: 1.6; fill: none; }
-.h-flow { fill: var(--ink); } .h-req { fill: var(--req); } .h-opt { fill: var(--muted); } .h-out { fill: var(--out); }
+.stages { list-style: none; margin: 0 0 0 9px; padding: 0; }
+.stage { position: relative; padding: 0 0 40px 34px; border-left: 2px solid var(--line); }
+.stage:last-child { border-left-color: transparent; padding-bottom: 0; }
+.stage::before {
+  content: ""; position: absolute; left: -10px; top: 1px; width: 18px; height: 18px;
+  border-radius: 50%; background: var(--ink); border: 4px solid var(--bg);
+}
+.stage.inputs::before { background: var(--bg); border: 2px solid var(--muted); left: -8px; width: 14px; height: 14px; top: 4px; }
+.stage.inputs { color: var(--muted); font-size: 14px; }
+.stage > header p { margin: 4px 0 0; max-width: 65ch; color: var(--muted); }
+.step { margin: 24px 0 0; }
 
-.tablewrap { overflow-x: auto; }
-table { border-collapse: collapse; width: 100%; min-width: 720px; font-size: 14px; }
-th { text-align: left; font-size: 11.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 600; padding: 0 16px 8px 0; border-bottom: 1px solid var(--ink); }
-td { vertical-align: top; padding: 10px 16px 10px 0; border-bottom: 1px solid var(--line); }
-td:first-child { font-weight: 600; white-space: nowrap; }
-td code, p code { font-family: var(--mono); font-size: 12.5px; }
-tr.opt td:first-child { font-weight: 500; }
-.tag { font-size: 11px; font-weight: 600; letter-spacing: .04em; padding: 1px 7px; border-radius: 3px; white-space: nowrap; }
-.tag.req { color: var(--req); background: var(--req-soft); }
-.tag.opt { color: var(--muted); border: 1px dashed var(--muted); }
-.tag.out { color: var(--out); background: var(--out-soft); }
-section { display: flex; flex-direction: column; gap: 12px; }
+.emit { display: grid; grid-template-columns: minmax(0, 1fr) 64px minmax(0, 1fr); align-items: start; gap: 6px 4px; margin-top: 12px; }
+.arrow { width: 64px; height: 16px; margin-top: 23px; color: var(--out); }
+.emit:has(details[open]) { grid-template-columns: minmax(0, 1fr); }
+.emit:has(details[open]) .arrow { transform: rotate(90deg); margin: 26px 0 26px -6px; }
+@media (max-width: 760px) {
+  .emit { grid-template-columns: minmax(0, 1fr); }
+  .emit .arrow { transform: rotate(90deg); margin: 26px 0 26px -6px; }
+}
+
+.file { min-width: 0; background: var(--surface); border: 1.5px solid var(--out); border-radius: 6px; }
+.file summary, .file .closed { display: flex; align-items: center; gap: 12px; padding: 12px 14px; list-style: none; }
+.file summary { cursor: pointer; }
+.file summary::-webkit-details-marker { display: none; }
+.file summary::after { content: "Show columns"; margin-left: auto; font-size: 12px; color: var(--out); white-space: nowrap; }
+.file[open] summary::after { content: "Hide"; }
+.glyph { flex: none; width: 26px; height: 30px; color: var(--out); }
+.file .name { font-family: var(--mono); font-weight: 500; font-size: 14.5px; }
+.file .per { display: block; font-size: 12.5px; color: var(--muted); }
+.file-body { padding: 14px 14px 16px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 10px; }
+.file-body .cap { margin-top: 6px; }
+.file-body p { margin: 0; font-size: 13.5px; color: var(--muted); max-width: 70ch; }
+.file-body td:first-child { white-space: nowrap; }
+.rows th { text-transform: none; letter-spacing: 0; font-family: var(--mono); font-size: 12px; }
+.rows td { white-space: nowrap; }
+
+.figure-card { min-width: 0; display: flex; align-items: center; gap: 14px; padding: 11px 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; }
+.thumb { flex: none; width: 96px; height: 60px; color: var(--muted); --mark: var(--out); }
+.mark { stroke: var(--mark); fill: var(--mark); }
+.figure-card .title { font-weight: 600; }
+.figure-card .desc { font-size: 13px; color: var(--muted); }
+.figure-card .state { display: block; margin-top: 3px; font-size: 10.5px; }
+
+.addon .file { border-style: dashed; border-color: var(--muted); }
+.addon .glyph, .addon .arrow { color: var(--muted); }
+.addon .figure-card { border-style: dashed; }
+.addon .thumb { --mark: var(--muted); }
 </style>
-<style>body { margin: 0; } [hidden] { display: none !important; }</style>
 </head>
 <body>
+<nav class="site-nav" aria-label="Site">
+  <a class="brand" href="index.html">bonsai-causal</a>
+  <a href="overview.html">Overview</a>
+  <a href="index.html" aria-current="page">Outputs</a>
+</nav>
 <main>
   <header>
-    <h1>BONSAI Causal: what goes in, what comes out</h1>
-    <p class="lede">Three things go in at the start: patient data, a study definition and training settings. Two things come out: effect estimates and the diagnostics that tell you whether to trust them.</p>
+    <h1>What bonsai-causal hands over</h1>
+    <p class="lede">bonsai-causal runs in two stages and writes three CSV files. Each file is an aggregate table with no patient rows. Each file feeds one interactive figure. Open a file to see its columns and example rows.</p>
+    <p class="synthetic">All data on this site is synthetic.</p>
   </header>
 
-  <figure>
-    <div class="scroll">
-      <svg viewBox="0 0 960 400" role="img" aria-label="Three inputs enter bonsai-causal: patient event data, the cohort and study definition, and model and training settings that have defaults. Two outputs leave it: effect estimates and diagnostics.">
-        <defs>
-          <marker id="m-flow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L8 4 L0 8 z" class="h-flow"/></marker>
-          <marker id="m-req" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L8 4 L0 8 z" class="h-req"/></marker>
-          <marker id="m-opt" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L8 4 L0 8 z" class="h-opt"/></marker>
-          <marker id="m-out" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L8 4 L0 8 z" class="h-out"/></marker>
-        </defs>
+  <ol class="stages">
+    <li class="stage inputs">
+      Patient data, a study definition and training settings go in. <a href="overview.html">See the overview</a>.
+    </li>
 
-        <text x="20" y="22" class="cap">IN</text>
-        <text x="680" y="62" class="cap" style="fill:var(--out)">OUT</text>
+    <li class="stage">
+      <header>
+        <span class="cap">Stage 1</span>
+        <h2>Build cohort</h2>
+        <p>Applies the cohort definition and assigns index dates. No model is trained. You can read the cohort before any analysis runs.</p>
+      </header>
+      <div class="emit">
+        <details class="file" id="cohort-covariates" data-file="covariates.csv" data-hide-suffix="_after">
+          <summary>
+            <svg class="glyph" viewBox="0 0 26 30" aria-hidden="true"><use href="#table-glyph"/></svg>
+            <span><span class="name">covariates.csv</span><span class="per">one row per covariate and group · before columns only</span></span>
+          </summary>
+          <div class="file-body"></div>
+        </details>
+        <svg class="arrow" viewBox="0 0 64 16" aria-hidden="true"><use href="#arrow"/></svg>
+        <div class="figure-card">
+          <svg class="thumb" viewBox="0 0 96 60" aria-hidden="true"><use href="#thumb-love-before"/></svg>
+          <span><span class="title">Baseline balance</span><br><span class="desc">Love plot of the unadjusted cohort: how far exposed and control differ on each covariate.</span><span class="cap state">Figure not built yet</span></span>
+        </div>
+      </div>
+    </li>
 
-        <!-- inputs -->
-        <rect x="20" y="34" width="260" height="72" rx="4" class="data"/>
-        <text x="36" y="62" class="t">Patient event data</text>
-        <text x="36" y="84" class="s">MEDS format: one row per patient event</text>
+    <li class="stage">
+      <header>
+        <span class="cap">Stage 2</span>
+        <h2>Analyse</h2>
+        <p>Trains the propensity and outcome model, then estimates the effects. Read the diagnostics before the effects.</p>
+      </header>
 
-        <rect x="20" y="126" width="260" height="138" rx="4" class="reqbox"/>
-        <text x="36" y="154" class="t">Cohort + study definition</text>
-        <text x="36" y="178" class="s">exposure and outcome codes</text>
-        <text x="36" y="197" class="s">inclusion and exclusion criteria</text>
-        <text x="36" y="216" class="s">study period and follow-up windows</text>
-        <text x="36" y="235" class="s">estimand: ATE, ATT or ATC</text>
+      <p class="cap step">Check first</p>
+      <div class="emit">
+        <details class="file" id="covariates" data-file="covariates.csv">
+          <summary>
+            <svg class="glyph" viewBox="0 0 26 30" aria-hidden="true"><use href="#table-glyph"/></svg>
+            <span><span class="name">covariates.csv</span><span class="per">one row per covariate and group · before and after</span></span>
+          </summary>
+          <div class="file-body"></div>
+        </details>
+        <svg class="arrow" viewBox="0 0 64 16" aria-hidden="true"><use href="#arrow"/></svg>
+        <div class="figure-card">
+          <svg class="thumb" viewBox="0 0 96 60" aria-hidden="true"><use href="#thumb-love"/></svg>
+          <span><span class="title">Covariate balance</span><br><span class="desc">Love plot: standardised mean difference per covariate, before and after weighting.</span><span class="cap state">Figure not built yet</span></span>
+        </div>
+      </div>
+      <div class="emit">
+        <details class="file" id="propensity" data-file="propensity_scores.csv">
+          <summary>
+            <svg class="glyph" viewBox="0 0 26 30" aria-hidden="true"><use href="#table-glyph"/></svg>
+            <span><span class="name">propensity_scores.csv</span><span class="per">one row per score bin, arm and group</span></span>
+          </summary>
+          <div class="file-body"></div>
+        </details>
+        <svg class="arrow" viewBox="0 0 64 16" aria-hidden="true"><use href="#arrow"/></svg>
+        <div class="figure-card">
+          <svg class="thumb" viewBox="0 0 96 60" aria-hidden="true"><use href="#thumb-propensity"/></svg>
+          <span><span class="title">Propensity overlap</span><br><span class="desc">Mirrored histogram of the propensity score for exposed and control, raw or weighted.</span><span class="cap state">Figure not built yet</span></span>
+        </div>
+      </div>
 
-        <rect x="20" y="284" width="260" height="90" rx="4" class="optbox"/>
-        <text x="36" y="312" class="t">Model + training settings</text>
-        <text x="36" y="334" class="s">tokeniser, pretraining, finetuning,</text>
-        <text x="36" y="353" class="s">bootstrap count · defaults work</text>
+      <p class="cap step">Then</p>
+      <div class="emit">
+        <details class="file" id="effects" data-file="effects.csv">
+          <summary>
+            <svg class="glyph" viewBox="0 0 26 30" aria-hidden="true"><use href="#table-glyph"/></svg>
+            <span><span class="name">effects.csv</span><span class="per">one row per outcome, group, method and measure</span></span>
+          </summary>
+          <div class="file-body"></div>
+        </details>
+        <svg class="arrow" viewBox="0 0 64 16" aria-hidden="true"><use href="#arrow"/></svg>
+        <div class="figure-card">
+          <svg class="thumb" viewBox="0 0 96 60" aria-hidden="true"><use href="#thumb-forest"/></svg>
+          <span><span class="title">Effect estimates</span><br><span class="desc">Forest and volcano plot with 95% confidence intervals, searchable by outcome.</span><span class="cap state">Figure not built yet</span></span>
+        </div>
+      </div>
 
-        <polyline points="280,70 330,70 330,150 378,150" class="a-flow" marker-end="url(#m-flow)"/>
-        <line x1="280" y1="195" x2="378" y2="195" class="a-req" marker-end="url(#m-req)"/>
-        <polyline points="280,329 330,329 330,240 378,240" class="a-opt" marker-end="url(#m-opt)"/>
-
-        <!-- bonsai-causal -->
-        <rect x="380" y="95" width="200" height="200" rx="6" class="bb"/>
-        <text x="480" y="201" text-anchor="middle" class="bb-t">bonsai-causal</text>
-
-        <!-- outputs -->
-        <polyline points="580,165 630,165 630,125 678,125" class="a-out" marker-end="url(#m-out)"/>
-        <polyline points="580,225 630,225 630,265 678,265" class="a-out" marker-end="url(#m-out)"/>
-
-        <rect x="680" y="72" width="260" height="106" rx="4" class="outbox"/>
-        <text x="696" y="100" class="t out">Effect estimates</text>
-        <text x="696" y="123" class="s">one row per outcome and method:</text>
-        <text x="696" y="142" class="s">effect, 95% CI, std error,</text>
-        <text x="696" y="161" class="s">risk if exposed and if not</text>
-
-        <rect x="680" y="218" width="260" height="94" rx="4" class="outbox"/>
-        <text x="696" y="246" class="t out">Diagnostics</text>
-        <text x="696" y="269" class="s">cohort statistics, calibration,</text>
-        <text x="696" y="288" class="s">propensity overlap, covariate balance</text>
-      </svg>
-    </div>
-    <figcaption>The solid green input is the one you must write for each study. The dashed input has usable defaults.</figcaption>
-  </figure>
-
-  <details id="config-map">
-    <summary>Where each input lives</summary>
-    <p class="stamp">Checked against the repository on 30 November 2026. Config paths can move; treat this table as a starting point.</p>
-    <div class="tablewrap">
-      <table>
-        <thead><tr><th>Input</th><th>What you decide</th><th>Config file under <code>corebehrt/configs/causal/</code></th><th></th></tr></thead>
-        <tbody>
-          <tr><td>Patient event data</td><td>A MEDS dataset with its splits</td><td><code>paths.data</code> / <code>paths.meds</code> in each config</td><td><span class="tag req">required</span></td></tr>
-          <tr><td>Exposure definition</td><td>The codes that mark the treatment</td><td><code>outcomes.yaml</code> (entry <code>EXPOSURE</code>)</td><td><span class="tag req">required</span></td></tr>
-          <tr><td>Outcome definitions</td><td>The codes for each outcome, one entry per outcome, plus code combinations in a time window</td><td><code>outcomes.yaml</code></td><td><span class="tag req">required</span></td></tr>
-          <tr><td>Cohort definition</td><td>Inclusion and exclusion as logical expressions over codes, age and lab values</td><td><code>select_cohort_full/definitions.yaml</code></td><td><span class="tag req">required</span></td></tr>
-          <tr><td>Study period</td><td>Data start and end, minimum lookback, minimum follow-up, how control index dates are matched</td><td><code>select_cohort_full/extract.yaml</code></td><td><span class="tag req">required</span></td></tr>
-          <tr><td>Follow-up windows</td><td>The window that decides exposure, the window in which outcomes count, censoring, death delay</td><td><code>finetune/prepare/simple.yaml</code></td><td><span class="tag req">required</span></td></tr>
-          <tr><td>Estimand</td><td>ATE, ATT or ATC, and the estimators: IPW, AIPW, TMLE, TMLE_TH</td><td><code>estimate.yaml</code></td><td><span class="tag req">required</span></td></tr>
-          <tr class="opt"><td>Training settings</td><td>Tokeniser, pretraining, model head, trainer, bootstrap count, common-support threshold</td><td><code>prepare_and_pretrain/*.yaml</code>, <code>finetune/simple.yaml</code>, <code>finetune/calibrate.yaml</code>, <code>estimate.yaml</code></td><td><span class="tag opt">defaults</span></td></tr>
-          <tr><td>Effect estimates</td><td>One row per outcome and method</td><td><code>outputs/causal/estimate/&lt;run&gt;/estimate_results.csv</code></td><td><span class="tag out">output</span></td></tr>
-        </tbody>
-      </table>
-    </div>
-  </details>
+      <p class="cap step">Add-on, not designed yet</p>
+      <div class="emit addon">
+        <div class="file">
+          <div class="closed">
+            <svg class="glyph" viewBox="0 0 26 30" aria-hidden="true"><use href="#table-glyph"/></svg>
+            <span><span class="name">time_to_event.csv</span><span class="per">columns not defined</span></span>
+          </div>
+        </div>
+        <svg class="arrow" viewBox="0 0 64 16" aria-hidden="true"><use href="#arrow"/></svg>
+        <div class="figure-card">
+          <svg class="thumb" viewBox="0 0 96 60" aria-hidden="true"><use href="#thumb-survival"/></svg>
+          <span><span class="title">Survival curves</span><br><span class="desc">Time-to-event analysis for exposed and control.</span></span>
+        </div>
+      </div>
+    </li>
+  </ol>
 </main>
+
+<svg width="0" height="0" aria-hidden="true" style="position:absolute">
+  <defs>
+    <g id="table-glyph" fill="none" stroke="currentColor" stroke-width="1.5">
+      <rect x="1" y="1" width="24" height="28" rx="3"/>
+      <line x1="1" y1="9" x2="25" y2="9"/><line x1="1" y1="16" x2="25" y2="16"/><line x1="1" y1="23" x2="25" y2="23"/>
+      <line x1="9" y1="1" x2="9" y2="29"/>
+    </g>
+    <g id="arrow">
+      <line x1="2" y1="8" x2="56" y2="8" stroke="currentColor" stroke-width="1.6"/>
+      <path d="M54 3 L62 8 L54 13 z" fill="currentColor"/>
+    </g>
+    <g id="thumb-love-before" stroke="currentColor" fill="none" stroke-width="1.2">
+      <line x1="12" y1="4" x2="12" y2="56"/>
+      <line x1="34" y1="4" x2="34" y2="56" stroke-dasharray="3 3"/>
+      <circle cx="64" cy="12" r="3.5" class="mark" style="fill:none"/>
+      <circle cx="46" cy="24" r="3.5" class="mark" style="fill:none"/>
+      <circle cx="80" cy="36" r="3.5" class="mark" style="fill:none"/>
+      <circle cx="26" cy="48" r="3.5" class="mark" style="fill:none"/>
+    </g>
+    <g id="thumb-love" stroke="currentColor" fill="none" stroke-width="1.2">
+      <line x1="12" y1="4" x2="12" y2="56"/>
+      <line x1="34" y1="4" x2="34" y2="56" stroke-dasharray="3 3"/>
+      <line x1="20" y1="12" x2="64" y2="12"/><line x1="24" y1="24" x2="46" y2="24"/><line x1="22" y1="36" x2="80" y2="36"/><line x1="17" y1="48" x2="26" y2="48"/>
+      <circle cx="64" cy="12" r="3.5" class="mark" style="fill:none"/><circle cx="20" cy="12" r="3.5" class="mark"/>
+      <circle cx="46" cy="24" r="3.5" class="mark" style="fill:none"/><circle cx="24" cy="24" r="3.5" class="mark"/>
+      <circle cx="80" cy="36" r="3.5" class="mark" style="fill:none"/><circle cx="22" cy="36" r="3.5" class="mark"/>
+      <circle cx="26" cy="48" r="3.5" class="mark" style="fill:none"/><circle cx="17" cy="48" r="3.5" class="mark"/>
+    </g>
+    <g id="thumb-propensity">
+      <g class="mark" stroke="none">
+        <rect x="8" y="26" width="8" height="4"/><rect x="18" y="22" width="8" height="8"/><rect x="28" y="16" width="8" height="14"/><rect x="38" y="10" width="8" height="20"/>
+        <rect x="48" y="6" width="8" height="24"/><rect x="58" y="8" width="8" height="22"/><rect x="68" y="14" width="8" height="16"/><rect x="78" y="20" width="8" height="10"/>
+      </g>
+      <g fill="currentColor">
+        <rect x="8" y="30" width="8" height="22"/><rect x="18" y="30" width="8" height="24"/><rect x="28" y="30" width="8" height="18"/><rect x="38" y="30" width="8" height="12"/>
+        <rect x="48" y="30" width="8" height="8"/><rect x="58" y="30" width="8" height="5"/><rect x="68" y="30" width="8" height="3"/><rect x="78" y="30" width="8" height="2"/>
+      </g>
+    </g>
+    <g id="thumb-forest" stroke-width="1.4">
+      <line x1="48" y1="4" x2="48" y2="56" stroke="currentColor" stroke-width="1.2"/>
+      <g class="mark">
+        <line x1="30" y1="12" x2="60" y2="12"/><circle cx="44" cy="12" r="3.5" stroke="none"/>
+        <line x1="54" y1="24" x2="84" y2="24"/><circle cx="68" cy="24" r="3.5" stroke="none"/>
+        <line x1="16" y1="36" x2="42" y2="36"/><circle cx="30" cy="36" r="3.5" stroke="none"/>
+        <line x1="50" y1="48" x2="72" y2="48"/><circle cx="60" cy="48" r="3.5" stroke="none"/>
+      </g>
+    </g>
+    <g id="thumb-survival" fill="none" stroke-width="1.4">
+      <polyline points="8,4 8,54 90,54" stroke="currentColor" stroke-width="1.2"/>
+      <path d="M8 10 H26 V17 H46 V23 H66 V29 H88" class="mark" style="fill:none"/>
+      <path d="M8 10 H20 V23 H38 V35 H58 V44 H88" stroke="currentColor"/>
+    </g>
+  </defs>
+</svg>
+
+<script src="assets/csv.js"></script>
+<script>
+const EXAMPLE_ROW_COUNT = 5;
+
+const CONTRACT = {
+  "effects.csv": [
+    ["outcome", "Outcome code. With group, method and measure it identifies the row."],
+    ["outcome_name", "Readable name of the outcome."],
+    ["group", "Cohort or subgroup, for example main or cvd."],
+    ["method", "Estimator: IPW, AIPW or TMLE."],
+    ["estimand", "ATE, ATT or ATC."],
+    ["measure", "Scale of the effect: risk_difference or log_risk_ratio."],
+    ["effect", "Point estimate on the scale named in measure."],
+    ["std_err", "Standard error of effect."],
+    ["ci_low", "Lower limit of the 95% confidence interval."],
+    ["ci_high", "Upper limit of the 95% confidence interval."],
+    ["p_value", "Two-sided p-value against no effect."],
+    ["risk_exposed", "Estimated risk if everyone is exposed."],
+    ["risk_control", "Estimated risk if no one is exposed."],
+  ],
+  "covariates.csv": [
+    ["covariate", "Covariate key. With group it identifies the row."],
+    ["covariate_name", "Readable name of the covariate."],
+    ["group", "Cohort or subgroup, for example main or cvd."],
+    ["type", "binary or numeric."],
+    ["mean_exposed_before", "Mean in the exposed arm before adjustment. For a binary covariate, the fraction."],
+    ["mean_control_before", "Mean in the control arm before adjustment. For a binary covariate, the fraction."],
+    ["sd_exposed_before", "Standard deviation in the exposed arm before adjustment."],
+    ["sd_control_before", "Standard deviation in the control arm before adjustment."],
+    ["smd_before", "Standardised mean difference, exposed minus control, before adjustment."],
+    ["mean_exposed_after", "Mean in the exposed arm after weighting."],
+    ["mean_control_after", "Mean in the control arm after weighting."],
+    ["sd_exposed_after", "Standard deviation in the exposed arm after weighting."],
+    ["sd_control_after", "Standard deviation in the control arm after weighting."],
+    ["smd_after", "Standardised mean difference after weighting."],
+  ],
+  "propensity_scores.csv": [
+    ["group", "Cohort or subgroup, for example main or cvd."],
+    ["arm", "exposed or control."],
+    ["bin_low", "Lower edge of the propensity score bin, inclusive."],
+    ["bin_high", "Upper edge of the propensity score bin."],
+    ["count", "Patients of this arm in the bin."],
+    ["weighted_count", "Sum of the weights of these patients."],
+  ],
+};
+
+function element(tag, text, className) {
+  const node = document.createElement(tag);
+  if (text !== undefined) node.textContent = text;
+  if (className) node.className = className;
+  return node;
+}
+
+function table(headers, rows, className) {
+  const wrapper = element("div", undefined, "tablewrap");
+  const tableNode = wrapper.appendChild(element("table", undefined, className));
+  const headerRow = tableNode.appendChild(element("thead")).appendChild(element("tr"));
+  headers.forEach((header) => headerRow.appendChild(element("th", header)));
+  const body = tableNode.appendChild(element("tbody"));
+  for (const row of rows) {
+    const rowNode = body.appendChild(element("tr"));
+    row.forEach((cell) => rowNode.appendChild(element("td", cell)));
+  }
+  return wrapper;
+}
+
+function columnsTable(columns) {
+  const wrapper = table(["Column", "Meaning"], columns);
+  wrapper.querySelectorAll("td:first-child").forEach((cell) => {
+    const code = element("code", cell.textContent);
+    cell.replaceChildren(code);
+  });
+  return wrapper;
+}
+
+async function fillFile(details) {
+  if (details.dataset.filled) return;
+  details.dataset.filled = "true";
+  const file = details.dataset.file;
+  const hiddenSuffix = details.dataset.hideSuffix;
+  const columns = CONTRACT[file].filter(([name]) => !hiddenSuffix || !name.endsWith(hiddenSuffix));
+  const body = details.querySelector(".file-body");
+
+  body.append(element("span", "Columns", "cap"), columnsTable(columns));
+  if (hiddenSuffix) {
+    body.append(element("p", `Stage 1 leaves the ${hiddenSuffix} columns empty. Stage 2 fills them.`));
+  }
+  body.append(element("span", "Example rows", "cap"));
+  try {
+    const rows = await BonsaiCsv.load(`data/${file}`);
+    const names = columns.map(([name]) => name);
+    body.append(table(names, rows.slice(0, EXAMPLE_ROW_COUNT).map((row) => names.map((name) => row[name])), "rows"));
+    const download = element("a", `Download data/${file} (${rows.length} rows, synthetic)`);
+    download.href = `data/${file}`;
+    download.download = file;
+    const downloadLine = element("p");
+    downloadLine.append(download);
+    body.append(downloadLine);
+  } catch (error) {
+    body.append(element("p", "The example rows did not load. Serve this folder with a web server, for example: python3 -m http.server"));
+  }
+}
+
+document.querySelectorAll("details.file").forEach((details) => {
+  details.addEventListener("toggle", () => { if (details.open) fillFile(details); });
+});
+
+function openFileFromHash() {
+  const target = document.getElementById(location.hash.slice(1));
+  if (!target || !target.matches("details.file")) return;
+  target.open = true;
+  target.scrollIntoView({ block: "start" });
+}
+window.addEventListener("hashchange", openFileFromHash);
+openFileFromHash();
+</script>
 </body>
 </html>
