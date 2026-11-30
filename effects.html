@@ -1,0 +1,800 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BONSAI Causal effect estimates</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="assets/site.css">
+<style>
+  :root {
+    --text-primary: var(--ink);
+    --text-secondary: var(--muted);
+    --grid: var(--line);
+    --axis: var(--muted);
+    --border: var(--line);
+    --hover-wash: rgba(11, 11, 11, 0.06);
+    --not-significant: #a3a3a3;
+    --higher-1: #f4b3b3;
+    --higher-2: #e56e6f;
+    --higher-3: #b52a2b;
+    --lower-1: #9dc8f7;
+    --lower-2: #519ced;
+    --lower-3: #1b64be;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --hover-wash: rgba(255, 255, 255, 0.08);
+      --not-significant: #6b6b6b;
+      --higher-1: #8a2c2d;
+      --higher-2: #eb6263;
+      --higher-3: #f6a3a3;
+      --lower-1: #1b4f8f;
+      --lower-2: #338ced;
+      --lower-3: #84b9f3;
+    }
+  }
+  main { gap: 14px; font-size: 14px; }
+  .controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .own-data { color: var(--text-secondary); font-size: 13px; display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; }
+  .own-data input { border: 0; padding: 0; background: none; }
+  .search { position: relative; flex: 1 1 320px; max-width: 460px; }
+  input, button, select {
+    font: inherit;
+    color: var(--text-primary);
+    background: var(--surface);
+    border: 1px solid var(--axis);
+    border-radius: 6px;
+    padding: 7px 10px;
+  }
+  .search input { width: 100%; box-sizing: border-box; }
+  .controls label { color: var(--text-secondary); display: flex; gap: 6px; align-items: center; }
+  .controls input[type="number"] { width: 56px; }
+  button { cursor: pointer; }
+  button:hover { background: var(--hover-wash); }
+  .view-toggle { display: flex; }
+  .view-toggle button { border-radius: 0; }
+  .view-toggle button:first-child { border-radius: 6px 0 0 6px; }
+  .view-toggle button:last-child { border-radius: 0 6px 6px 0; border-left: 0; }
+  .view-toggle button[aria-pressed="true"] { background: var(--text-primary); color: var(--surface); }
+  .match-count { color: var(--text-secondary); }
+  .suggestions {
+    position: absolute; z-index: 5; left: 0; right: 0; top: calc(100% + 4px);
+    margin: 0; padding: 4px; list-style: none;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.18);
+    max-height: 320px; overflow-y: auto;
+  }
+  .suggestions li { display: flex; gap: 10px; padding: 6px 8px; border-radius: 5px; cursor: pointer; }
+  .suggestions li.active, .suggestions li:hover { background: var(--hover-wash); }
+  .suggestions .code { font-weight: 600; font-variant-numeric: tabular-nums; min-width: 52px; }
+  .suggestions .name { color: var(--text-secondary); }
+  .card {
+    position: relative;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+  }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 18px; color: var(--text-secondary); font-size: 12px; padding: 2px 4px 8px; }
+  .legend span { display: inline-flex; align-items: center; gap: 5px; }
+  .legend i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+  .legend b { color: var(--text-primary); font-weight: 400; }
+  .forest-scroll { max-height: 70vh; overflow-y: auto; scrollbar-gutter: stable; }
+  .forest-axis { position: sticky; top: 0; z-index: 1; background: var(--surface); }
+  .row-label { fill: var(--text-primary); font-variant-numeric: tabular-nums; }
+  svg { display: block; width: 100%; cursor: crosshair; }
+  svg text { font: 12px var(--body); }
+  .tick-label { fill: var(--text-secondary); font-variant-numeric: tabular-nums; }
+  .axis-title { fill: var(--text-secondary); }
+  .point-label { fill: var(--text-primary); paint-order: stroke; stroke: var(--surface); stroke-width: 3px; }
+  .tooltip {
+    position: absolute; z-index: 4; pointer-events: none;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.18);
+    padding: 10px 12px; max-width: 360px;
+  }
+  .tooltip .code { font-weight: 700; font-size: 15px; }
+  .tooltip .name { color: var(--text-secondary); margin: 2px 0 8px; }
+  .tooltip dl { display: grid; gap: 3px 16px; margin: 0; }
+  .tooltip dd.cohort { color: var(--text-secondary); font-weight: 400; }
+  .tooltip dt { color: var(--text-secondary); }
+  .tooltip dd { margin: 0; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .hint { color: var(--text-secondary); font-size: 12px; margin: 10px 4px 0; }
+</style>
+</head>
+<body>
+<nav class="site-nav" aria-label="Site">
+  <a class="brand" href="index.html">bonsai-causal</a>
+  <a href="overview.html">Overview</a>
+  <a href="index.html">Outputs</a>
+  <a href="effects.html" aria-current="page">Effects</a>
+</nav>
+<main>
+  <header>
+    <h1>Effect estimates</h1>
+    <p class="lede">One row per outcome, from <a href="index.html#effects"><code>effects.csv</code></a>. The example data is synthetic.</p>
+  </header>
+
+  <div class="controls">
+    <div class="view-toggle" role="group" aria-label="Plot type">
+      <button type="button" data-view="forest">Forest</button>
+      <button type="button" data-view="volcano">Volcano</button>
+    </div>
+    <label>Measure <select id="measure"></select></label>
+    <label>Method <select id="method"></select></label>
+    <div class="search">
+      <input id="search-input" type="search" autocomplete="off" spellcheck="false"
+             placeholder="Search outcome code or name, e.g. A10 or statin"
+             aria-label="Search outcome code or name">
+      <ul id="suggestions" class="suggestions" hidden></ul>
+    </div>
+    <span id="match-count" class="match-count"></span>
+    <label class="volcano-only">Labels per side
+      <input id="labels-per-side" type="number" min="0" max="50" value="8">
+    </label>
+    <label class="forest-only">Sort by
+      <select id="forest-sort">
+        <option value="effect">Effect size</option>
+        <option value="pValue">p-value</option>
+        <option value="code">Outcome code</option>
+      </select>
+    </label>
+    <button id="clear-pins" type="button">Clear pins</button>
+  </div>
+
+  <div class="card" id="chart-card">
+    <div class="legend" id="legend"></div>
+    <svg id="chart" class="volcano-only" role="img" aria-label="Volcano plot of effect against minus log10 p-value per outcome"></svg>
+    <div id="forest-scroll" class="forest-scroll forest-only">
+      <svg id="forest-axis" class="forest-axis" aria-hidden="true"></svg>
+      <svg id="forest-rows" role="img" aria-label="Forest plot of effect with 95% confidence interval per outcome and group"></svg>
+    </div>
+    <div class="tooltip" id="tooltip" hidden></div>
+    <p class="hint volcano-only">Hover a point for details. Click a point to pin or unpin its label. Esc clears the search.</p>
+    <p class="hint forest-only">Effect with 95% CI (← lower risk · higher risk →). Hover a row for details. Click a row to pin it. Search filters the rows. Esc clears the search.</p>
+  </div>
+  <p class="own-data">
+    <label for="own-file">Load your own <code>effects.csv</code>. The file stays in this browser.</label>
+    <input id="own-file" type="file" accept=".csv,text/csv">
+    <span id="load-status" role="status"></span>
+  </p>
+</main>
+
+<script src="assets/csv.js"></script>
+<script>
+const SVG_NAMESPACE = "http://www.w3.org/2000/svg";
+const SIGNIFICANCE_THRESHOLD = 0.05;
+const HOVER_RADIUS_PIXELS = 24;
+const MAX_SUGGESTIONS = 12;
+const MAX_SEARCH_LABELS = 30;
+const MARGIN = { top: 14, right: 24, bottom: 46, left: 56 };
+const FOREST_MARGIN = { left: 64, right: 20 };
+const FOREST_ROW_HEIGHT = 24;
+const FOREST_AXIS_HEIGHT = 28;
+const FOREST_TOP_PADDING = 4;
+const FOREST_COHORT_OFFSET = 4;
+
+const MEASURES = {
+  log_risk_ratio: { label: "Log risk ratio", step: 0.5 },
+  risk_difference: { label: "Risk difference", step: 0.1 },
+};
+
+let allRows = [];
+let groups = [];
+let points = [];
+
+function toEstimate(row) {
+  const pValue = Math.max(Number(row.p_value), Number.MIN_VALUE);
+  return {
+    effect: Number(row.effect),
+    ciLow: Number(row.ci_low),
+    ciHigh: Number(row.ci_high),
+    pValue,
+    negativeLog10P: -Math.log10(pValue),
+    riskExposed: Number(row.risk_exposed),
+    riskControl: Number(row.risk_control),
+  };
+}
+
+function buildPoints() {
+  const selected = allRows.filter((row) => row.measure === state.measure && row.method === state.method);
+  const secondaryRows = new Map(
+    selected.filter((row) => row.group === groups[1]).map((row) => [row.outcome, row]));
+  points = selected.filter((row) => row.group === groups[0]).map((row) => ({
+    code: row.outcome,
+    name: row.outcome_name,
+    ...toEstimate(row),
+    secondary: secondaryRows.has(row.outcome) ? toEstimate(secondaryRows.get(row.outcome)) : null,
+  })).sort((a, b) => a.negativeLog10P - b.negativeLog10P);
+}
+
+function fillSelect(select, values, labelOf) {
+  select.replaceChildren(...values.map((value) => new Option(labelOf(value), value)));
+}
+
+function setData(rows) {
+  allRows = rows;
+  groups = [...new Set(rows.map((row) => row.group))];
+  const measures = [...new Set(rows.map((row) => row.measure))];
+  const methods = [...new Set(rows.map((row) => row.method))];
+  fillSelect(measureSelect, measures, (measure) => MEASURES[measure]?.label ?? measure);
+  fillSelect(methodSelect, methods, (method) => method);
+  state.measure = measures[0];
+  state.method = methods[0];
+  state.pinnedCodes.clear();
+  hideHover();
+  buildPoints();
+  renderLegend();
+  render();
+}
+
+function measureStep() {
+  return MEASURES[state.measure]?.step ?? 0.5;
+}
+
+function measureLabel() {
+  return MEASURES[state.measure]?.label ?? state.measure;
+}
+
+const FOREST_SORTS = {
+  effect: (a, b) => b.effect - a.effect,
+  pValue: (a, b) => a.pValue - b.pValue,
+  code: (a, b) => a.code.localeCompare(b.code),
+};
+
+const state = {
+  view: "forest", forestSort: "effect", measure: null, method: null,
+  query: "", pinnedCodes: new Set(), labelsPerSide: 8, activeSuggestion: 0, hovered: null,
+};
+
+const chartCard = document.getElementById("chart-card");
+const svg = document.getElementById("chart");
+const tooltip = document.getElementById("tooltip");
+const searchInput = document.getElementById("search-input");
+const suggestionList = document.getElementById("suggestions");
+const matchCount = document.getElementById("match-count");
+const labelsPerSideInput = document.getElementById("labels-per-side");
+const forestScroll = document.getElementById("forest-scroll");
+const forestAxis = document.getElementById("forest-axis");
+const forestRowsSvg = document.getElementById("forest-rows");
+const measureSelect = document.getElementById("measure");
+const methodSelect = document.getElementById("method");
+const loadStatus = document.getElementById("load-status");
+
+let scaleX, scaleY, hoverRing;
+let forestScaleX, forestBand, forestRows = [];
+
+function svgElement(tag, attributes, parent) {
+  const element = document.createElementNS(SVG_NAMESPACE, tag);
+  for (const [key, value] of Object.entries(attributes)) element.setAttribute(key, value);
+  if (parent) parent.appendChild(element);
+  return element;
+}
+
+function pointColor(point) {
+  if (point.pValue >= SIGNIFICANCE_THRESHOLD) return "var(--not-significant)";
+  const tier = point.pValue < 0.001 ? 3 : point.pValue < 0.01 ? 2 : 1;
+  return `var(--${point.effect >= 0 ? "higher" : "lower"}-${tier})`;
+}
+
+function matchesQuery(point, query) {
+  return point.code.toLowerCase().startsWith(query) || point.name.toLowerCase().includes(query);
+}
+
+function currentMatches() {
+  const query = state.query.trim().toLowerCase();
+  if (!query) return null;
+  return points.filter((point) => matchesQuery(point, query)).reverse();
+}
+
+function mostSignificantPerSide(count) {
+  const significant = points.filter((point) => point.pValue < SIGNIFICANCE_THRESHOLD).reverse();
+  const higher = significant.filter((point) => point.effect > 0).slice(0, count);
+  const lower = significant.filter((point) => point.effect < 0).slice(0, count);
+  return [...higher, ...lower];
+}
+
+function labelledPoints(matches) {
+  const labelled = new Set(points.filter((point) => state.pinnedCodes.has(point.code)));
+  const automatic = matches ? matches.slice(0, MAX_SEARCH_LABELS) : mostSignificantPerSide(state.labelsPerSide);
+  automatic.forEach((point) => labelled.add(point));
+  return [...labelled].sort((a, b) => b.negativeLog10P - a.negativeLog10P);
+}
+
+function boxesOverlap(a, b) {
+  return a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+}
+
+function placeLabels(labelled, plotRight, plotBottom) {
+  const obstacles = labelled.map((point) => ({
+    owner: point, x: scaleX(point.effect) - 6, y: scaleY(point.negativeLog10P) - 6, width: 12, height: 12,
+  }));
+  const placements = [];
+  for (const point of labelled) {
+    const pointX = scaleX(point.effect);
+    const pointY = scaleY(point.negativeLog10P);
+    const width = point.code.length * 7.4 + 2;
+    const height = 14;
+    const candidates = [
+      [8, -5], [-8 - width, -5], [8, 13], [-8 - width, 13], [-width / 2, -10], [-width / 2, 20],
+      [14, -16], [-14 - width, -16], [14, 24], [-14 - width, 24],
+    ].map(([offsetX, offsetY]) => ({ x: pointX + offsetX, y: pointY + offsetY - 11, width, height }));
+    const isFree = (box) =>
+      box.x >= MARGIN.left && box.x + box.width <= plotRight && box.y >= 0 && box.y + box.height <= plotBottom &&
+      !obstacles.some((obstacle) => obstacle.owner !== point && boxesOverlap(box, obstacle));
+    const box = candidates.find(isFree) || candidates[0];
+    obstacles.push({ owner: null, ...box });
+    placements.push({ point, x: box.x, y: box.y + 11 });
+  }
+  return placements;
+}
+
+function niceBounds(values, step, padding) {
+  const low = Math.floor((Math.min(...values) - padding) / step) * step;
+  const high = Math.ceil((Math.max(...values) + padding) / step) * step;
+  return [low, high];
+}
+
+function render() {
+  if (points.length === 0) return;
+  if (state.view === "forest") renderForest();
+  else renderVolcano();
+  const matches = currentMatches();
+  matchCount.textContent = matches ? `${matches.length} of ${points.length} match` : `${points.length} outcomes`;
+  if (state.hovered) showHover(state.hovered);
+}
+
+function forestRowCenter(index) {
+  return FOREST_TOP_PADDING + index * FOREST_ROW_HEIGHT + FOREST_ROW_HEIGHT / 2;
+}
+
+function drawForestEstimate(estimate, y, isMainCohort, plotRight) {
+  const color = pointColor(estimate);
+  const lowX = forestScaleX(estimate.ciLow);
+  const highX = forestScaleX(estimate.ciHigh);
+  const x = forestScaleX(estimate.effect);
+  svgElement("line", {
+    x1: Math.max(lowX, FOREST_MARGIN.left), x2: Math.min(highX, plotRight), y1: y, y2: y,
+    stroke: color, "stroke-width": 1.5,
+  }, forestRowsSvg);
+  if (lowX < FOREST_MARGIN.left) {
+    svgElement("path", { d: `M ${FOREST_MARGIN.left} ${y} l 6 -3.5 v 7 z`, fill: color }, forestRowsSvg);
+  }
+  if (highX > plotRight) {
+    svgElement("path", { d: `M ${plotRight} ${y} l -6 -3.5 v 7 z`, fill: color }, forestRowsSvg);
+  }
+  if (isMainCohort) {
+    svgElement("circle", { cx: x, cy: y, r: 4, fill: color, stroke: "var(--surface)", "stroke-width": 1 }, forestRowsSvg);
+  } else {
+    svgElement("path", {
+      d: `M ${x} ${y - 4.5} l 4.5 4.5 l -4.5 4.5 l -4.5 -4.5 z`,
+      fill: "var(--surface)", stroke: color, "stroke-width": 1.8,
+    }, forestRowsSvg);
+  }
+}
+
+function renderForest() {
+  const width = forestScroll.clientWidth || 900;
+  const plotRight = width - FOREST_MARGIN.right;
+  const estimates = points.flatMap((point) => (point.secondary ? [point, point.secondary] : [point]));
+  const step = measureStep();
+  const [xMin, xMax] = niceBounds(estimates.map((estimate) => estimate.effect), step, step * 0.4);
+  forestScaleX = (value) =>
+    FOREST_MARGIN.left + ((value - xMin) / (xMax - xMin)) * (plotRight - FOREST_MARGIN.left);
+
+  forestRows = [...(currentMatches() || points)].sort(FOREST_SORTS[state.forestSort]);
+  const height = FOREST_TOP_PADDING * 2 + forestRows.length * FOREST_ROW_HEIGHT;
+
+  forestAxis.setAttribute("viewBox", `0 0 ${width} ${FOREST_AXIS_HEIGHT}`);
+  forestAxis.setAttribute("height", FOREST_AXIS_HEIGHT);
+  forestAxis.replaceChildren();
+  forestRowsSvg.setAttribute("viewBox", `0 0 ${width} ${height}`);
+  forestRowsSvg.setAttribute("height", height);
+  forestRowsSvg.replaceChildren();
+
+  forestBand = svgElement("rect", {
+    x: 0, width, height: FOREST_ROW_HEIGHT, fill: "var(--hover-wash)", visibility: "hidden",
+  }, forestRowsSvg);
+  forestRows.forEach((point, index) => {
+    if (!state.pinnedCodes.has(point.code)) return;
+    svgElement("rect", {
+      x: 0, width, y: FOREST_TOP_PADDING + index * FOREST_ROW_HEIGHT, height: FOREST_ROW_HEIGHT, fill: "var(--hover-wash)",
+    }, forestRowsSvg);
+  });
+
+  for (let tick = xMin; tick <= xMax + 1e-9; tick += step) {
+    const isZero = Math.abs(tick) < 1e-9;
+    svgElement("line", {
+      x1: forestScaleX(tick), x2: forestScaleX(tick), y1: 0, y2: height,
+      stroke: isZero ? "var(--text-secondary)" : "var(--grid)", "stroke-width": isZero ? 1.5 : 1,
+    }, forestRowsSvg);
+    svgElement("text", {
+      x: forestScaleX(tick), y: 17, "text-anchor": "middle", class: isZero ? "row-label" : "tick-label",
+      ...(isZero ? { "font-weight": 700 } : {}),
+    }, forestAxis).textContent = tick.toFixed(1).replace("-", "−");
+  }
+  svgElement("line", {
+    x1: FOREST_MARGIN.left, x2: plotRight, y1: FOREST_AXIS_HEIGHT - 0.5, y2: FOREST_AXIS_HEIGHT - 0.5, stroke: "var(--axis)",
+  }, forestAxis);
+
+  forestRows.forEach((point, index) => {
+    const centerY = forestRowCenter(index);
+    const label = svgElement("text", {
+      x: FOREST_MARGIN.left - 10, y: centerY + 4, "text-anchor": "end", class: "row-label",
+    }, forestRowsSvg);
+    label.textContent = point.code;
+    if (state.pinnedCodes.has(point.code)) label.setAttribute("font-weight", "700");
+    if (point.secondary) {
+      drawForestEstimate(point.secondary, centerY + FOREST_COHORT_OFFSET, false, plotRight);
+      drawForestEstimate(point, centerY - FOREST_COHORT_OFFSET, true, plotRight);
+    } else {
+      drawForestEstimate(point, centerY, true, plotRight);
+    }
+  });
+}
+
+function renderVolcano() {
+  const width = svg.clientWidth || 900;
+  const height = Math.max(380, Math.min(640, Math.round(width * 0.6)));
+  const plotRight = width - MARGIN.right;
+  const plotBottom = height - MARGIN.bottom;
+  svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
+  svg.setAttribute("height", height);
+  svg.replaceChildren();
+
+  const step = measureStep();
+  const [xMin, xMax] = niceBounds(points.map((point) => point.effect), step, step * 0.2);
+  const yMax = Math.ceil((Math.max(...points.map((point) => point.negativeLog10P)) + 0.5) / 2) * 2;
+  scaleX = (value) => MARGIN.left + ((value - xMin) / (xMax - xMin)) * (plotRight - MARGIN.left);
+  scaleY = (value) => plotBottom - (value / yMax) * (plotBottom - MARGIN.top);
+
+  for (let tick = xMin; tick <= xMax + 1e-9; tick += step) {
+    svgElement("line", { x1: scaleX(tick), x2: scaleX(tick), y1: MARGIN.top, y2: plotBottom, stroke: "var(--grid)" }, svg);
+    svgElement("text", { x: scaleX(tick), y: plotBottom + 18, "text-anchor": "middle", class: "tick-label" }, svg)
+      .textContent = tick.toFixed(1).replace("-", "−");
+  }
+  for (let tick = 0; tick <= yMax; tick += 2) {
+    svgElement("line", { x1: MARGIN.left, x2: plotRight, y1: scaleY(tick), y2: scaleY(tick), stroke: "var(--grid)" }, svg);
+    svgElement("text", { x: MARGIN.left - 8, y: scaleY(tick) + 4, "text-anchor": "end", class: "tick-label" }, svg)
+      .textContent = tick;
+  }
+  svgElement("line", { x1: MARGIN.left, x2: plotRight, y1: plotBottom, y2: plotBottom, stroke: "var(--axis)" }, svg);
+  svgElement("line", { x1: MARGIN.left, x2: MARGIN.left, y1: MARGIN.top, y2: plotBottom, stroke: "var(--axis)" }, svg);
+
+  const thresholdY = scaleY(-Math.log10(SIGNIFICANCE_THRESHOLD));
+  svgElement("line", { x1: scaleX(0), x2: scaleX(0), y1: MARGIN.top, y2: plotBottom, stroke: "var(--axis)", "stroke-dasharray": "5 4" }, svg);
+  svgElement("line", { x1: MARGIN.left, x2: plotRight, y1: thresholdY, y2: thresholdY, stroke: "var(--axis)", "stroke-dasharray": "5 4" }, svg);
+  svgElement("text", { x: plotRight - 4, y: thresholdY - 5, "text-anchor": "end", class: "tick-label" }, svg).textContent = "p = 0.05";
+
+  svgElement("text", { x: (MARGIN.left + plotRight) / 2, y: height - 8, "text-anchor": "middle", class: "axis-title" }, svg)
+    .textContent = `${measureLabel()}  (← lower risk · higher risk →)`;
+  svgElement("text", {
+    x: 16, y: (MARGIN.top + plotBottom) / 2, "text-anchor": "middle", class: "axis-title",
+    transform: `rotate(-90 16 ${(MARGIN.top + plotBottom) / 2})`,
+  }, svg).textContent = "−log10(p-value)";
+
+  const matches = currentMatches();
+  const matchedCodes = matches ? new Set(matches.map((point) => point.code)) : null;
+  const drawOrder = matchedCodes
+    ? [...points.filter((point) => !matchedCodes.has(point.code)), ...points.filter((point) => matchedCodes.has(point.code))]
+    : points;
+  for (const point of drawOrder) {
+    const isFaded = matchedCodes && !matchedCodes.has(point.code) && !state.pinnedCodes.has(point.code);
+    const isPinned = state.pinnedCodes.has(point.code);
+    const isSignificant = point.pValue < SIGNIFICANCE_THRESHOLD;
+    svgElement("circle", {
+      cx: scaleX(point.effect), cy: scaleY(point.negativeLog10P), r: isPinned ? 6 : 4.5,
+      fill: pointColor(point),
+      stroke: isPinned ? "var(--text-primary)" : "var(--surface)", "stroke-width": isPinned ? 2 : 1,
+      opacity: isFaded ? 0.2 : isSignificant ? 1 : 0.65,
+    }, svg);
+  }
+
+  for (const { point, x, y } of placeLabels(labelledPoints(matches), plotRight, plotBottom)) {
+    const label = svgElement("text", { x, y, class: "point-label" }, svg);
+    label.textContent = point.code;
+    if (state.pinnedCodes.has(point.code)) label.setAttribute("font-weight", "700");
+  }
+
+  hoverRing = svgElement("circle", { r: 8, fill: "none", stroke: "var(--text-primary)", "stroke-width": 2, visibility: "hidden" }, svg);
+}
+
+function formatPValue(pValue) {
+  if (pValue >= 0.001) return pValue.toFixed(3);
+  const [mantissa, exponent] = pValue.toExponential(1).split("e");
+  const superscriptDigits = "⁰¹²³⁴⁵⁶⁷⁸⁹";
+  const superscriptExponent = [...exponent].map((character) => (character === "-" ? "⁻" : superscriptDigits[character])).join("");
+  return `${mantissa} × 10${superscriptExponent}`;
+}
+
+function formatRatioInterval(estimate) {
+  return `${Math.exp(estimate.ciLow).toFixed(2)} – ${Math.exp(estimate.ciHigh).toFixed(2)}`;
+}
+
+function fillTooltip(point) {
+  tooltip.replaceChildren();
+  const addLine = (className, text) => {
+    const line = document.createElement("div");
+    line.className = className;
+    line.textContent = text;
+    tooltip.appendChild(line);
+  };
+  addLine("code", point.code);
+  addLine("name", point.name);
+  const details = document.createElement("dl");
+  const cohorts = point.secondary ? [[groups[0], point], [groups[1], point.secondary]] : [[groups[0], point]];
+  const isRatio = state.measure === "log_risk_ratio";
+  const signed = (value) => value.toFixed(3).replace("-", "−");
+  details.style.gridTemplateColumns = `repeat(${cohorts.length + 1}, auto)`;
+  const rows = [
+    ...(isRatio ? [["Risk ratio", (estimate) => Math.exp(estimate.effect).toFixed(2)], ["95% CI", formatRatioInterval]] : []),
+    [measureLabel(), (estimate) => signed(estimate.effect)],
+    ...(isRatio ? [] : [["95% CI", (estimate) => `${signed(estimate.ciLow)} – ${signed(estimate.ciHigh)}`]]),
+    ["Risk if exposed", (estimate) => estimate.riskExposed.toFixed(3)],
+    ["Risk if not exposed", (estimate) => estimate.riskControl.toFixed(3)],
+    ["p-value", (estimate) => formatPValue(estimate.pValue)],
+    ["−log10(p)", (estimate) => estimate.negativeLog10P.toFixed(2)],
+  ];
+  details.appendChild(document.createElement("dt"));
+  for (const [cohortName] of cohorts) {
+    const header = details.appendChild(document.createElement("dd"));
+    header.className = "cohort";
+    header.textContent = cohortName;
+  }
+  for (const [term, format] of rows) {
+    details.appendChild(document.createElement("dt")).textContent = term;
+    for (const [, estimate] of cohorts) details.appendChild(document.createElement("dd")).textContent = format(estimate);
+  }
+  tooltip.appendChild(details);
+  tooltip.hidden = false;
+}
+
+function placeTooltip(clientX, clientY) {
+  const cardBox = chartCard.getBoundingClientRect();
+  const anchorX = clientX - cardBox.left;
+  const anchorY = clientY - cardBox.top;
+  const placeLeft = anchorX + 16 + tooltip.offsetWidth > cardBox.width;
+  tooltip.style.left = `${placeLeft ? anchorX - 16 - tooltip.offsetWidth : anchorX + 16}px`;
+  tooltip.style.top = `${Math.max(4, Math.min(anchorY - 20, cardBox.height - tooltip.offsetHeight - 4))}px`;
+}
+
+function showHover(point, pointerClientX) {
+  if (state.view === "forest") showForestHover(point, pointerClientX);
+  else showVolcanoHover(point);
+}
+
+function showVolcanoHover(point) {
+  state.hovered = point;
+  const pointX = scaleX(point.effect);
+  const pointY = scaleY(point.negativeLog10P);
+  hoverRing.setAttribute("cx", pointX);
+  hoverRing.setAttribute("cy", pointY);
+  hoverRing.setAttribute("visibility", "visible");
+  fillTooltip(point);
+  const svgBox = svg.getBoundingClientRect();
+  placeTooltip(svgBox.left + pointX, svgBox.top + pointY);
+}
+
+function scrollForestRowIntoView(index) {
+  const rowTop = FOREST_TOP_PADDING + index * FOREST_ROW_HEIGHT;
+  const visibleHeight = forestScroll.clientHeight - FOREST_AXIS_HEIGHT;
+  if (rowTop < forestScroll.scrollTop) forestScroll.scrollTop = rowTop;
+  else if (rowTop + FOREST_ROW_HEIGHT > forestScroll.scrollTop + visibleHeight) {
+    forestScroll.scrollTop = rowTop + FOREST_ROW_HEIGHT - visibleHeight;
+  }
+}
+
+function showForestHover(point, pointerClientX) {
+  const index = forestRows.indexOf(point);
+  if (index < 0) { hideHover(); return; }
+  state.hovered = point;
+  if (pointerClientX === undefined) scrollForestRowIntoView(index);
+  forestBand.setAttribute("y", FOREST_TOP_PADDING + index * FOREST_ROW_HEIGHT);
+  forestBand.setAttribute("visibility", "visible");
+  fillTooltip(point);
+  const rowsBox = forestRowsSvg.getBoundingClientRect();
+  const clientX = pointerClientX ?? rowsBox.left + forestScaleX(point.effect);
+  placeTooltip(clientX, rowsBox.top + forestRowCenter(index));
+}
+
+function forestRowAt(event) {
+  const rowsBox = forestRowsSvg.getBoundingClientRect();
+  const index = Math.floor((event.clientY - rowsBox.top - FOREST_TOP_PADDING) / FOREST_ROW_HEIGHT);
+  return forestRows[index] || null;
+}
+
+function hideHover() {
+  state.hovered = null;
+  tooltip.hidden = true;
+  if (hoverRing) hoverRing.setAttribute("visibility", "hidden");
+  if (forestBand) forestBand.setAttribute("visibility", "hidden");
+}
+
+function nearestPoint(event) {
+  const svgBox = svg.getBoundingClientRect();
+  const pointerX = event.clientX - svgBox.left;
+  const pointerY = event.clientY - svgBox.top;
+  const matches = currentMatches();
+  const candidates = matches || points;
+  let nearest = null;
+  let nearestDistance = HOVER_RADIUS_PIXELS;
+  for (const point of candidates) {
+    const distance = Math.hypot(scaleX(point.effect) - pointerX, scaleY(point.negativeLog10P) - pointerY);
+    if (distance < nearestDistance) { nearest = point; nearestDistance = distance; }
+  }
+  return nearest;
+}
+
+function togglePin(point) {
+  if (state.pinnedCodes.has(point.code)) state.pinnedCodes.delete(point.code);
+  else state.pinnedCodes.add(point.code);
+  render();
+}
+
+function renderSuggestions() {
+  const matches = currentMatches();
+  suggestionList.replaceChildren();
+  if (!matches || matches.length === 0 || document.activeElement !== searchInput) {
+    suggestionList.hidden = true;
+    return;
+  }
+  const query = state.query.trim().toLowerCase();
+  const codeMatchesFirst = [...matches].sort((a, b) =>
+    b.code.toLowerCase().startsWith(query) - a.code.toLowerCase().startsWith(query) || a.code.localeCompare(b.code));
+  const shown = codeMatchesFirst.slice(0, MAX_SUGGESTIONS);
+  state.activeSuggestion = Math.min(state.activeSuggestion, shown.length - 1);
+  shown.forEach((point, index) => {
+    const item = document.createElement("li");
+    if (index === state.activeSuggestion) item.className = "active";
+    const code = document.createElement("span");
+    code.className = "code";
+    code.textContent = point.code;
+    const name = document.createElement("span");
+    name.className = "name";
+    name.textContent = point.name;
+    item.append(code, name);
+    item.addEventListener("mousedown", (event) => { event.preventDefault(); chooseSuggestion(point); });
+    item.addEventListener("mouseenter", () => showHover(point));
+    suggestionList.appendChild(item);
+  });
+  suggestionList.hidden = false;
+  suggestionList.shownPoints = shown;
+}
+
+function chooseSuggestion(point) {
+  state.pinnedCodes.add(point.code);
+  render();
+  showHover(point);
+  suggestionList.hidden = true;
+}
+
+function clearSearch() {
+  state.query = "";
+  searchInput.value = "";
+  state.activeSuggestion = 0;
+  hideHover();
+  render();
+  renderSuggestions();
+}
+
+searchInput.addEventListener("input", () => {
+  state.query = searchInput.value;
+  state.activeSuggestion = 0;
+  hideHover();
+  render();
+  renderSuggestions();
+});
+searchInput.addEventListener("focus", renderSuggestions);
+searchInput.addEventListener("blur", () => { suggestionList.hidden = true; });
+searchInput.addEventListener("keydown", (event) => {
+  const shown = suggestionList.hidden ? [] : suggestionList.shownPoints;
+  if (event.key === "Escape") { clearSearch(); return; }
+  if (shown.length === 0) return;
+  if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+    event.preventDefault();
+    const step = event.key === "ArrowDown" ? 1 : -1;
+    state.activeSuggestion = (state.activeSuggestion + step + shown.length) % shown.length;
+    renderSuggestions();
+    showHover(shown[state.activeSuggestion]);
+  } else if (event.key === "Enter") {
+    event.preventDefault();
+    chooseSuggestion(shown[state.activeSuggestion]);
+  }
+});
+
+svg.addEventListener("pointermove", (event) => {
+  const point = nearestPoint(event);
+  if (point) showHover(point); else hideHover();
+});
+svg.addEventListener("pointerleave", hideHover);
+svg.addEventListener("click", (event) => {
+  const point = nearestPoint(event);
+  if (point) togglePin(point);
+});
+
+forestRowsSvg.addEventListener("pointermove", (event) => {
+  const point = forestRowAt(event);
+  if (point) showForestHover(point, event.clientX); else hideHover();
+});
+forestRowsSvg.addEventListener("pointerleave", hideHover);
+forestRowsSvg.addEventListener("click", (event) => {
+  const point = forestRowAt(event);
+  if (point) togglePin(point);
+});
+forestScroll.addEventListener("scroll", hideHover);
+document.getElementById("forest-sort").addEventListener("change", (event) => {
+  state.forestSort = event.target.value;
+  hideHover();
+  render();
+});
+
+labelsPerSideInput.addEventListener("input", () => {
+  state.labelsPerSide = Math.max(0, Number(labelsPerSideInput.value) || 0);
+  render();
+});
+document.getElementById("clear-pins").addEventListener("click", () => { state.pinnedCodes.clear(); render(); });
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && document.activeElement !== searchInput) clearSearch();
+});
+
+const legendEntries = [
+  ["var(--higher-3)", "Higher risk, p < 0.001"], ["var(--higher-2)", "p < 0.01"], ["var(--higher-1)", "p < 0.05"],
+  ["var(--lower-3)", "Lower risk, p < 0.001"], ["var(--lower-2)", "p < 0.01"], ["var(--lower-1)", "p < 0.05"],
+  ["var(--not-significant)", "Not significant"],
+];
+
+function renderLegend() {
+  const legend = document.getElementById("legend");
+  legend.replaceChildren();
+  if (state.view === "forest") {
+    for (const [glyph, text] of [["●", groups[0]], ["◇", groups[1]]].filter(([, name]) => name)) {
+      const entry = document.createElement("span");
+      const shape = document.createElement("b");
+      shape.textContent = glyph;
+      entry.append(shape, text);
+      legend.appendChild(entry);
+    }
+  }
+  for (const [color, text] of legendEntries) {
+    const entry = document.createElement("span");
+    const swatch = document.createElement("i");
+    swatch.style.background = color;
+    entry.append(swatch, text);
+    legend.appendChild(entry);
+  }
+}
+
+function setView(view) {
+  state.view = view;
+  hideHover();
+  document.querySelectorAll(".volcano-only").forEach((element) => { element.toggleAttribute("hidden", view !== "volcano"); });
+  document.querySelectorAll(".forest-only").forEach((element) => { element.toggleAttribute("hidden", view !== "forest"); });
+  document.querySelectorAll(".view-toggle button").forEach((button) => {
+    button.setAttribute("aria-pressed", String(button.dataset.view === view));
+  });
+  renderLegend();
+  render();
+}
+
+document.querySelectorAll(".view-toggle button").forEach((button) => {
+  button.addEventListener("click", () => setView(button.dataset.view));
+});
+
+measureSelect.addEventListener("change", () => { state.measure = measureSelect.value; hideHover(); buildPoints(); render(); });
+methodSelect.addEventListener("change", () => { state.method = methodSelect.value; hideHover(); buildPoints(); render(); });
+document.getElementById("own-file").addEventListener("change", async (event) => {
+  const file = event.target.files[0];
+  if (!file) return;
+  setData(BonsaiCsv.parse(await file.text()));
+  loadStatus.textContent = `Showing ${file.name}.`;
+});
+
+new ResizeObserver(render).observe(chartCard);
+setView(state.view);
+BonsaiCsv.load("data/effects.csv").then(setData).catch(() => {
+  loadStatus.textContent = "The example data did not load. Serve this folder with a web server, or load a file.";
+});
+</script>
+</body>
+</html>
