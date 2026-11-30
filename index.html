@@ -349,9 +349,9 @@ const STAGES = [
     text: "Not needed to read the results. Shows how the model trained and what you need to reproduce the run.",
     steps: [{ rows: [
       { id: "run", file: "run.json", per: "one file per run",
-        figure: { title: "Model card", thumb: "card", desc: "Versions, seeds, data sizes, model and training settings, metrics per fold." } },
+        figure: { title: "Model card", thumb: "card", href: "run.html", desc: "Versions, seeds, data sizes, model and training settings, metrics per fold." } },
       { id: "training-curves", file: "training_curves.csv", per: "one row per fold, epoch, split, target and metric",
-        figure: { title: "Training curves", thumb: "curves", desc: "Loss and AUC per epoch for each fold, with the best epoch marked." } },
+        figure: { title: "Training curves", thumb: "curves", href: "run.html#curves", desc: "Loss and AUC per epoch for each fold, with the best epoch marked." } },
     ] }],
   },
 ];
