@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BONSAI Causal events per outcome</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/figure.css">
+<style>
+  :root { --few: #b8520f; }
+  @media (prefers-color-scheme: dark) {
+    :root { --few: #f2a25c; }
+  }
+  .search { flex: 1 1 260px; max-width: 380px; }
+  .search input { width: 100%; }
+  .rows-scroll { max-height: 70vh; overflow: auto; scrollbar-gutter: stable; }
+  #plot { min-width: 640px; }
+  .legend i.few { background: var(--few); border-radius: 2px; }
+  .count-label { fill: var(--text-secondary); font-variant-numeric: tabular-nums; }
+  .few-label { fill: var(--few); font-weight: 600; }
+</style>
+</head>
+<body>
+<nav class="site-nav" aria-label="Site"></nav>
+<script src="assets/nav.js"></script>
+<main>
+  <header>
+    <h1>Events per outcome</h1>
+    <p class="lede">How often each outcome occurs in each arm during follow-up, from <a href="index.html#outcome-counts"><code>outcome_counts.csv</code></a>. These are crude rates, before any adjustment. An outcome with few events cannot give a stable effect estimate. The example data is synthetic.</p>
+  </header>
+
+  <div class="controls">
+    <label>Group <select id="group"></select></label>
+    <label>Sort by
+      <select id="sort">
+        <option value="fewest">Fewest events</option>
+        <option value="difference">Rate difference</option>
+        <option value="code">Outcome code</option>
+      </select>
+    </label>
+    <div class="search">
+      <input id="search-input" type="search" autocomplete="off" spellcheck="false"
+             placeholder="Filter outcomes by code or name" aria-label="Filter outcomes by code or name">
+    </div>
+    <span id="match-count" class="match-count"></span>
+  </div>
+
+  <p class="summary" id="summary"></p>
+
+  <div class="card" id="chart-card">
+    <div class="legend" id="legend"></div>
+    <div class="rows-scroll" id="rows-scroll">
+      <svg id="plot" role="img" aria-label="Event rate per outcome in the exposed and the control arm"></svg>
+    </div>
+    <div class="tooltip" id="tooltip" hidden></div>
+    <p class="hint">Share of each arm with the outcome, on a log scale. The numbers on the right are the event counts, exposed then control. Hover a row for details.</p>
+  </div>
+
+  <p class="own-data">
+    <label for="own-file">Load your own <code>outcome_counts.csv</code>. The file stays in this browser.</label>
+    <input id="own-file" type="file" accept=".csv,text/csv">
+    <span id="load-status" role="status"></span>
+  </p>
+</main>
+
+<script src="assets/csv.js"></script>
+<script src="assets/chart.js"></script>
+<script>
+const FEW_EVENTS = 20;
+const LOWEST_DECADE = -3;
+const ROW_HEIGHT = 22;
+const MARGIN = { top: 28, right: 190, bottom: 8, left: 70 };
+
+const state = { group: null, sort: "fewest", query: "" };
+let outcomes = [];
+let visibleRows = [];
+let hoverBand;
+
+const card = document.getElementById("chart-card");
+const plot = document.getElementById("plot");
+const tooltip = document.getElementById("tooltip");
+const groupSelect = document.getElementById("group");
+const loadStatus = document.getElementById("load-status");
+
+function rate(arm) {
+  return arm.patients ? arm.events / arm.patients : 0;
+}
+
+function fewestEvents(outcome) {
+  return Math.min(outcome.exposed.events, outcome.control.events);
+}
+
+function hasFewEvents(outcome) {
+  return fewestEvents(outcome) < FEW_EVENTS;
+}
+
+const SORTS = {
+  fewest: (a, b) => fewestEvents(a) - fewestEvents(b) || a.code.localeCompare(b.code),
+  difference: (a, b) => Math.abs(rate(b.exposed) - rate(b.control)) - Math.abs(rate(a.exposed) - rate(a.control)),
+  code: (a, b) => a.code.localeCompare(b.code),
+};
+
+function setData(rows) {
+  const byKey = new Map();
+  for (const row of rows) {
+    const key = `${row.group}|${row.outcome}`;
+    if (!byKey.has(key)) byKey.set(key, { group: row.group, code: row.outcome, name: row.outcome_name });
+    byKey.get(key)[row.arm] = { patients: Number(row.n_patients), events: Number(row.n_events) };
+  }
+  outcomes = [...byKey.values()].filter((outcome) => outcome.exposed && outcome.control);
+  const groups = [...new Set(outcomes.map((outcome) => outcome.group))];
+  groupSelect.replaceChildren(...groups.map((group) => new Option(group, group)));
+  state.group = groups[0];
+  render();
+}
+
+function renderLegend() {
+  const entries = [
+    ...HISTOGRAM_ARMS.map(([, label, color]) => [color, "", label]),
+    ["", "few", `Fewer than ${FEW_EVENTS} events in one arm`],
+  ];
+  document.getElementById("legend").replaceChildren(...entries.map(([color, className, text]) => {
+    const entry = document.createElement("span");
+    const swatch = document.createElement("i");
+    swatch.className = className;
+    if (color) swatch.style.background = color;
+    entry.append(swatch, text);
+    return entry;
+  }));
+}
+
+function render() {
+  const inGroup = outcomes.filter((outcome) => outcome.group === state.group);
+  if (inGroup.length === 0) return;
+  const few = inGroup.filter(hasFewEvents).length;
+  const headline = document.createElement("b");
+  headline.textContent = `${inGroup.length} outcomes.`;
+  document.getElementById("summary").replaceChildren(
+    headline, ` ${few} have fewer than ${FEW_EVENTS} events in at least one arm.`);
+
+  const query = state.query.trim().toLowerCase();
+  visibleRows = inGroup
+    .filter((outcome) => !query || outcome.code.toLowerCase().startsWith(query) || outcome.name.toLowerCase().includes(query))
+    .sort(SORTS[state.sort]);
+  document.getElementById("match-count").textContent = query ? `${visibleRows.length} of ${inGroup.length} match` : "";
+
+  const width = Math.max(plot.clientWidth, 640);
+  const height = MARGIN.top + visibleRows.length * ROW_HEIGHT + MARGIN.bottom;
+  const plotRight = width - MARGIN.right;
+  const rates = inGroup.flatMap((outcome) => [rate(outcome.exposed), rate(outcome.control)]).filter((value) => value > 0);
+  const lowestDecade = Math.max(Math.floor(Math.log10(Math.min(...rates) * 100)), LOWEST_DECADE);
+  const scaleX = (percent) =>
+    MARGIN.left + ((Math.log10(Math.max(percent, 10 ** lowestDecade)) - lowestDecade) / (2 - lowestDecade)) * (plotRight - MARGIN.left);
+
+  plot.setAttribute("viewBox", `0 0 ${width} ${height}`);
+  plot.setAttribute("height", height);
+  plot.replaceChildren();
+  hoverBand = svgElement("rect", { x: 0, width, height: ROW_HEIGHT, fill: "var(--hover-wash)", visibility: "hidden" }, plot);
+
+  for (let decade = lowestDecade; decade <= 2; decade++) {
+    const tick = 10 ** decade;
+    svgElement("line", { x1: scaleX(tick), x2: scaleX(tick), y1: MARGIN.top - 6, y2: height - MARGIN.bottom, stroke: "var(--grid)" }, plot);
+    svgElement("text", { x: scaleX(tick), y: 14, "text-anchor": "middle", class: "tick-label" }, plot)
+      .textContent = `${tick.toLocaleString("en", { maximumFractionDigits: 3 })}%`;
+  }
+
+  visibleRows.forEach((outcome, index) => {
+    const y = MARGIN.top + index * ROW_HEIGHT + ROW_HEIGHT / 2;
+    const few = hasFewEvents(outcome);
+    svgElement("text", { x: MARGIN.left - 10, y: y + 4, "text-anchor": "end", class: few ? "row-label few-label" : "row-label" }, plot)
+      .textContent = outcome.code;
+    const exposedX = scaleX(rate(outcome.exposed) * 100);
+    const controlX = scaleX(rate(outcome.control) * 100);
+    svgElement("line", { x1: exposedX, x2: controlX, y1: y, y2: y, stroke: "var(--axis)", "stroke-width": 1 }, plot);
+    svgElement("circle", { cx: controlX, cy: y, r: 4.5, fill: "var(--control)" }, plot);
+    svgElement("circle", { cx: exposedX, cy: y, r: 4.5, fill: "var(--exposed)" }, plot);
+    svgElement("text", { x: plotRight + 12, y: y + 4, class: few ? "count-label few-label" : "count-label" }, plot)
+      .textContent = `${formatCount(outcome.exposed.events)} · ${formatCount(outcome.control.events)}`;
+  });
+}
+
+function showTooltip(outcome, index, clientX) {
+  hoverBand.setAttribute("y", MARGIN.top + index * ROW_HEIGHT);
+  hoverBand.setAttribute("visibility", "visible");
+  const arms = [outcome.exposed, outcome.control];
+  fillArmTooltip(tooltip, outcome.code, outcome.name, [
+    ["Patients", ...arms.map((arm) => formatCount(arm.patients))],
+    ["Events", ...arms.map((arm) => formatCount(arm.events))],
+    ["Rate", ...arms.map((arm) => `${(rate(arm) * 100).toFixed(2)}%`)],
+  ]);
+  placeTooltipIn(card, tooltip, clientX, plot.getBoundingClientRect().top + MARGIN.top + index * ROW_HEIGHT + ROW_HEIGHT / 2);
+}
+
+function hideTooltip() {
+  tooltip.hidden = true;
+  if (hoverBand) hoverBand.setAttribute("visibility", "hidden");
+}
+
+plot.addEventListener("pointermove", (event) => {
+  const index = Math.floor((event.clientY - plot.getBoundingClientRect().top - MARGIN.top) / ROW_HEIGHT);
+  if (visibleRows[index]) showTooltip(visibleRows[index], index, event.clientX);
+  else hideTooltip();
+});
+plot.addEventListener("pointerleave", hideTooltip);
+document.getElementById("rows-scroll").addEventListener("scroll", hideTooltip);
+
+groupSelect.addEventListener("change", () => { state.group = groupSelect.value; render(); });
+document.getElementById("sort").addEventListener("change", (event) => { state.sort = event.target.value; render(); });
+document.getElementById("search-input").addEventListener("input", (event) => { state.query = event.target.value; render(); });
+document.getElementById("own-file").addEventListener("change", (event) => loadOwnCsv(event, setData, loadStatus));
+
+renderLegend();
+new ResizeObserver(render).observe(card);
+BonsaiCsv.load("data/outcome_counts.csv").then(setData).catch(() => {
+  loadStatus.textContent = "The example data did not load. Serve this folder with a web server, or load a file.";
+});
+</script>
+</body>
+</html>
