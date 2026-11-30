@@ -326,7 +326,7 @@ const STAGES = [
     steps: [
       { label: "Check first", rows: [
         { id: "calibration", file: "calibration.csv", per: "one row per target, stage, bin and group",
-          figure: { title: "Calibration", thumb: "calibration", desc: "Predicted probability against observed rate, before and after calibration." } },
+          figure: { title: "Calibration", thumb: "calibration", href: "calibration.html", desc: "Predicted probability against observed rate, before and after calibration." } },
         { id: "covariates", file: "covariates.csv", per: "one row per covariate and group · before and after",
           figure: { title: "Covariate balance", thumb: "love", href: "balance.html", desc: "Love plot: standardised mean difference per covariate, before and after weighting." } },
         { id: "propensity", file: "propensity_scores.csv", per: "one row per score bin, arm and group",

@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BONSAI Causal calibration</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/figure.css">
+<style>
+  :root { --raw: var(--text-secondary); --calibrated: var(--out); }
+  .panels { display: grid; grid-template-columns: minmax(0, 520px) minmax(0, 1fr); gap: 8px 28px; align-items: start; }
+  @media (max-width: 860px) { .panels { grid-template-columns: minmax(0, 1fr); } }
+  .legend i.raw { background: var(--surface); border: 1.5px solid var(--raw); }
+  .targets { max-height: 520px; overflow-y: auto; }
+  .targets table { font-size: 13px; }
+  .targets td:nth-child(n+2), .targets th:nth-child(n+2) { text-align: right; padding-right: 10px; }
+  .targets tr { cursor: pointer; }
+  .targets tbody tr:hover { background: var(--hover-wash); }
+  .targets tr[aria-selected="true"] td { font-weight: 600; color: var(--calibrated); }
+  .targets .name { color: var(--text-secondary); font-weight: 400; }
+</style>
+</head>
+<body>
+<nav class="site-nav" aria-label="Site"></nav>
+<script src="assets/nav.js"></script>
+<main>
+  <header>
+    <h1>Calibration</h1>
+    <p class="lede">Whether a predicted probability of 30% means that 30% of those patients have the target, from <a href="index.html#calibration"><code>calibration.csv</code></a>. The effect estimators use these probabilities as they are, so they must be calibrated. The example data is synthetic.</p>
+  </header>
+
+  <div class="controls">
+    <label>Group <select id="group"></select></label>
+    <label>Target <select id="target"></select></label>
+  </div>
+
+  <p class="summary" id="summary"></p>
+
+  <div class="card" id="chart-card">
+    <div class="legend" id="legend"></div>
+    <div class="panels">
+      <svg id="plot" role="img" aria-label="Reliability diagram: observed rate against mean predicted probability, raw and calibrated"></svg>
+      <div class="targets">
+        <table>
+          <thead><tr><th>Target</th><th>Raw</th><th>Calibrated</th></tr></thead>
+          <tbody id="target-rows"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="tooltip" id="tooltip" hidden></div>
+    <p class="hint">Each point is one bin of predicted probability. A point on the dashed line is perfectly calibrated. The point size follows the number of patients. The table gives the calibration error of every target; select a row to plot it.</p>
+  </div>
+
+  <p class="own-data">
+    <label for="own-file">Load your own <code>calibration.csv</code>. The file stays in this browser.</label>
+    <input id="own-file" type="file" accept=".csv,text/csv">
+    <span id="load-status" role="status"></span>
+  </p>
+</main>
+
+<script src="assets/csv.js"></script>
+<script src="assets/chart.js"></script>
+<script>
+const STAGES = [["raw", "Raw", "var(--raw)"], ["calibrated", "Calibrated", "var(--calibrated)"]];
+const MARGIN = { top: 12, right: 16, bottom: 44, left: 52 };
+const HOVER_RADIUS = 24;
+const POINT_RADIUS = { min: 3, max: 10 };
+
+const state = { group: null, target: null };
+let bins = [];
+let drawnPoints = [];
+let hoverRing;
+
+const card = document.getElementById("chart-card");
+const plot = document.getElementById("plot");
+const tooltip = document.getElementById("tooltip");
+const groupSelect = document.getElementById("group");
+const targetSelect = document.getElementById("target");
+const loadStatus = document.getElementById("load-status");
+
+function selectBins(target, stage) {
+  return bins.filter((bin) => bin.group === state.group && bin.target === target && bin.stage === stage);
+}
+
+// Expected calibration error: the mean gap between predicted and observed, weighted by patients.
+function calibrationError(stageBins) {
+  const total = stageBins.reduce((sum, bin) => sum + bin.count, 0);
+  return stageBins.reduce((sum, bin) => sum + (bin.count / total) * Math.abs(bin.observed - bin.predicted), 0);
+}
+
+function targetsInGroup() {
+  const names = new Map();
+  for (const bin of bins) if (bin.group === state.group) names.set(bin.target, bin.name);
+  return [...names].map(([target, name]) => ({
+    target, name,
+    raw: calibrationError(selectBins(target, "raw")),
+    calibrated: calibrationError(selectBins(target, "calibrated")),
+  }));
+}
+
+function setData(rows) {
+  bins = rows.map((row) => ({
+    target: row.target, name: row.target_name, group: row.group, stage: row.stage,
+    low: Number(row.bin_low), high: Number(row.bin_high),
+    predicted: Number(row.mean_predicted), observed: Number(row.observed_rate), count: Number(row.count),
+  }));
+  const groups = [...new Set(bins.map((bin) => bin.group))];
+  groupSelect.replaceChildren(...groups.map((group) => new Option(group, group)));
+  state.group = groups[0];
+  state.target = null;
+  render();
+}
+
+function renderTargets(targets) {
+  targetSelect.replaceChildren(...targets.map(({ target, name }) => new Option(target === name.toLowerCase() ? name : `${target} · ${name}`, target)));
+  targetSelect.value = state.target;
+  const body = document.getElementById("target-rows");
+  body.replaceChildren(...[...targets].sort((a, b) => b.calibrated - a.calibrated).map((entry) => {
+    const row = document.createElement("tr");
+    row.setAttribute("aria-selected", String(entry.target === state.target));
+    const label = row.appendChild(document.createElement("td"));
+    label.textContent = entry.target;
+    if (entry.target !== entry.name.toLowerCase()) {
+      const name = label.appendChild(document.createElement("span"));
+      name.className = "name";
+      name.textContent = ` ${entry.name}`;
+    }
+    row.appendChild(document.createElement("td")).textContent = entry.raw.toFixed(3);
+    row.appendChild(document.createElement("td")).textContent = entry.calibrated.toFixed(3);
+    row.addEventListener("click", () => { state.target = entry.target; render(); });
+    return row;
+  }));
+}
+
+function renderLegend() {
+  document.getElementById("legend").replaceChildren(...STAGES.map(([stage, label, color]) => {
+    const entry = document.createElement("span");
+    const swatch = document.createElement("i");
+    if (stage === "raw") swatch.className = "raw";
+    else swatch.style.background = color;
+    entry.append(swatch, label);
+    return entry;
+  }));
+}
+
+function render() {
+  const targets = targetsInGroup();
+  if (targets.length === 0) return;
+  if (!targets.some((entry) => entry.target === state.target)) state.target = targets[0].target;
+  renderTargets(targets);
+
+  const selected = targets.find((entry) => entry.target === state.target);
+  const patients = selectBins(state.target, "raw").reduce((sum, bin) => sum + bin.count, 0);
+  const headline = document.createElement("b");
+  headline.textContent = `Calibration error: ${selected.raw.toFixed(3)} raw, ${selected.calibrated.toFixed(3)} calibrated.`;
+  document.getElementById("summary").replaceChildren(
+    headline, ` Mean gap between predicted and observed, weighted by patients. ${formatCount(patients)} patients.`);
+
+  const size = Math.max(plot.clientWidth, 320);
+  const plotRight = size - MARGIN.right;
+  const plotBottom = size - MARGIN.bottom;
+  const scaleX = (value) => MARGIN.left + value * (plotRight - MARGIN.left);
+  const scaleY = (value) => plotBottom - value * (plotBottom - MARGIN.top);
+  plot.setAttribute("viewBox", `0 0 ${size} ${size}`);
+  plot.setAttribute("height", size);
+  plot.replaceChildren();
+
+  for (let tick = 0; tick <= 10; tick += 2) {
+    const value = tick / 10;
+    svgElement("line", { x1: scaleX(value), x2: scaleX(value), y1: MARGIN.top, y2: plotBottom, stroke: "var(--grid)" }, plot);
+    svgElement("line", { x1: MARGIN.left, x2: plotRight, y1: scaleY(value), y2: scaleY(value), stroke: "var(--grid)" }, plot);
+    svgElement("text", { x: scaleX(value), y: plotBottom + 18, "text-anchor": "middle", class: "tick-label" }, plot).textContent = value.toFixed(1);
+    svgElement("text", { x: MARGIN.left - 8, y: scaleY(value) + 4, "text-anchor": "end", class: "tick-label" }, plot).textContent = value.toFixed(1);
+  }
+  svgElement("line", { x1: scaleX(0), y1: scaleY(0), x2: scaleX(1), y2: scaleY(1), stroke: "var(--text-secondary)", "stroke-dasharray": "5 4" }, plot);
+  svgElement("text", { x: (MARGIN.left + plotRight) / 2, y: size - 8, "text-anchor": "middle", class: "axis-title" }, plot)
+    .textContent = "Mean predicted probability";
+  svgElement("text", {
+    x: 14, y: (MARGIN.top + plotBottom) / 2, "text-anchor": "middle", class: "axis-title",
+    transform: `rotate(-90 14 ${(MARGIN.top + plotBottom) / 2})`,
+  }, plot).textContent = "Observed rate";
+
+  drawnPoints = [];
+  for (const [stage, label, color] of STAGES) {
+    const stageBins = selectBins(state.target, stage);
+    const largest = Math.max(...stageBins.map((bin) => bin.count));
+    svgElement("polyline", {
+      points: stageBins.map((bin) => `${scaleX(bin.predicted)},${scaleY(bin.observed)}`).join(" "),
+      fill: "none", stroke: color, "stroke-width": stage === "raw" ? 1.5 : 2,
+    }, plot);
+    for (const bin of stageBins) {
+      const point = { bin, label, x: scaleX(bin.predicted), y: scaleY(bin.observed) };
+      const radius = POINT_RADIUS.min + (POINT_RADIUS.max - POINT_RADIUS.min) * Math.sqrt(bin.count / largest);
+      svgElement("circle", {
+        cx: point.x, cy: point.y, r: radius,
+        fill: stage === "raw" ? "var(--surface)" : color, stroke: color, "stroke-width": 1.5,
+      }, plot);
+      drawnPoints.push(point);
+    }
+  }
+  hoverRing = svgElement("circle", { r: 12, fill: "none", stroke: "var(--text-primary)", "stroke-width": 2, visibility: "hidden" }, plot);
+}
+
+function hideTooltip() {
+  tooltip.hidden = true;
+  if (hoverRing) hoverRing.setAttribute("visibility", "hidden");
+}
+
+plot.addEventListener("pointermove", (event) => {
+  const box = plot.getBoundingClientRect();
+  const pointerX = event.clientX - box.left;
+  const pointerY = event.clientY - box.top;
+  let nearest = null;
+  let nearestDistance = HOVER_RADIUS;
+  for (const point of drawnPoints) {
+    const distance = Math.hypot(point.x - pointerX, point.y - pointerY);
+    if (distance < nearestDistance) { nearest = point; nearestDistance = distance; }
+  }
+  if (!nearest) { hideTooltip(); return; }
+  hoverRing.setAttribute("cx", nearest.x);
+  hoverRing.setAttribute("cy", nearest.y);
+  hoverRing.setAttribute("visibility", "visible");
+
+  const { bin } = nearest;
+  const title = document.createElement("div");
+  title.className = "code";
+  title.textContent = `${nearest.label}, ${bin.low.toFixed(1)} – ${bin.high.toFixed(1)}`;
+  const subtitle = document.createElement("div");
+  subtitle.className = "name";
+  subtitle.textContent = "Bin of predicted probability";
+  const details = document.createElement("dl");
+  details.style.gridTemplateColumns = "auto auto";
+  for (const [term, value] of [
+    ["Mean predicted", bin.predicted.toFixed(3)],
+    ["Observed rate", bin.observed.toFixed(3)],
+    ["Gap", (bin.observed - bin.predicted).toFixed(3).replace("-", "−")],
+    ["Patients", formatCount(bin.count)],
+  ]) {
+    details.appendChild(document.createElement("dt")).textContent = term;
+    details.appendChild(document.createElement("dd")).textContent = value;
+  }
+  tooltip.replaceChildren(title, subtitle, details);
+  tooltip.hidden = false;
+  placeTooltipIn(card, tooltip, event.clientX, event.clientY);
+});
+plot.addEventListener("pointerleave", hideTooltip);
+
+groupSelect.addEventListener("change", () => { state.group = groupSelect.value; render(); });
+targetSelect.addEventListener("change", () => { state.target = targetSelect.value; render(); });
+document.getElementById("own-file").addEventListener("change", (event) => loadOwnCsv(event, setData, loadStatus));
+
+renderLegend();
+new ResizeObserver(render).observe(card);
+BonsaiCsv.load("data/calibration.csv").then(setData).catch(() => {
+  loadStatus.textContent = "The example data did not load. Serve this folder with a web server, or load a file.";
+});
+</script>
+</body>
+</html>

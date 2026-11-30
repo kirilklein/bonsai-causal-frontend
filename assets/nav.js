@@ -4,6 +4,7 @@ const SITE_PAGES = [
   { file: "funnel.html", title: "Selection funnel" },
   { file: "cohort.html", title: "Cohort and follow-up" },
   { file: "events.html", title: "Events per outcome" },
+  { file: "calibration.html", title: "Calibration" },
   { file: "balance.html", title: "Covariate balance" },
   { file: "propensity.html", title: "Propensity overlap" },
   { file: "effects.html", title: "Effect estimates" },
