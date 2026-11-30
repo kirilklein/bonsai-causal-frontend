@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BONSAI Causal selection funnel</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/figure.css">
+<style>
+  :root { --kept: var(--out); --removed: var(--line); }
+  .view-toggle { display: flex; }
+  .view-toggle button { border-radius: 0; }
+  .view-toggle button:first-child { border-radius: 6px 0 0 6px; }
+  .view-toggle button:last-child { border-radius: 0 6px 6px 0; border-left: 0; }
+  .view-toggle button[aria-pressed="true"] { background: var(--text-primary); color: var(--surface); }
+  .summary { margin: 0; color: var(--text-secondary); max-width: 90ch; }
+  .summary b { color: var(--text-primary); }
+  .plot-scroll { overflow-x: auto; }
+  #plot { min-width: 760px; }
+  .legend i { border-radius: 2px; }
+  .legend i.alone { width: 3px; height: 14px; background: var(--text-primary); }
+  .stage-label { fill: var(--text-secondary); font-size: 11px; font-weight: 600; letter-spacing: 0.09em; }
+  .removed-label { fill: var(--text-secondary); font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+<nav class="site-nav" aria-label="Site"></nav>
+<script src="assets/nav.js"></script>
+<main>
+  <header>
+    <h1>Selection funnel</h1>
+    <p class="lede">How the cohort definition narrows the source population, from <a href="index.html#cohort-flow"><code>cohort_flow.csv</code></a>. Each bar is the patients left after one step. The example data is synthetic.</p>
+  </header>
+
+  <div class="controls">
+    <div class="view-toggle" role="group" aria-label="Level of detail">
+      <button type="button" data-view="criterion">By criterion</button>
+      <button type="button" data-view="stage">By stage</button>
+    </div>
+    <label>Group <select id="group"></select></label>
+    <label>Arm <select id="arm"></select></label>
+  </div>
+
+  <p class="summary" id="summary"></p>
+
+  <div class="card" id="chart-card">
+    <div class="legend" id="legend"></div>
+    <div class="plot-scroll">
+      <svg id="plot" role="img" aria-label="Funnel: patients left after each selection step"></svg>
+    </div>
+    <div class="tooltip" id="tooltip" hidden></div>
+    <p class="hint">The bar scale is the source population. The number on the right is what the step removes, as a count and as a share of the patients it started with. Hover a row for details.</p>
+  </div>
+
+  <p class="own-data">
+    <label for="own-file">Load your own <code>cohort_flow.csv</code>. The file stays in this browser.</label>
+    <input id="own-file" type="file" accept=".csv,text/csv">
+    <span id="load-status" role="status"></span>
+  </p>
+</main>
+
+<script src="assets/csv.js"></script>
+<script src="assets/chart.js"></script>
+<script>
+const ROW_HEIGHT = 30;
+const STAGE_ROW_HEIGHT = 26;
+const BAR_HEIGHT = 16;
+const MARGIN = { top: 6, right: 150, bottom: 8, left: 330 };
+
+const state = { view: "criterion", group: null, arm: null };
+let allSteps = [];
+let layout = [];
+let hoverBand;
+
+const card = document.getElementById("chart-card");
+const plot = document.getElementById("plot");
+const tooltip = document.getElementById("tooltip");
+const groupSelect = document.getElementById("group");
+const armSelect = document.getElementById("arm");
+const loadStatus = document.getElementById("load-status");
+
+function formatCount(value) {
+  return value.toLocaleString("en");
+}
+
+function formatShare(part, whole) {
+  return whole ? `${((part / whole) * 100).toFixed(1)}%` : "–";
+}
+
+function removedAlone(step, source) {
+  if (step.kind === "inclusion") return source - step.meetingSource;
+  if (step.kind === "exclusion") return step.meetingSource;
+  return null;
+}
+
+function setData(rows) {
+  allSteps = rows.map((row) => ({
+    group: row.group, arm: row.arm, step: Number(row.step), stage: row.stage,
+    name: row.criterion_name, kind: row.kind,
+    before: Number(row.n_before), removed: Number(row.n_removed), after: Number(row.n_after),
+    meetingSource: Number(row.n_meeting_source),
+  }));
+  const fill = (select, values) => select.replaceChildren(...values.map((value) => new Option(value, value)));
+  fill(groupSelect, [...new Set(allSteps.map((step) => step.group))]);
+  fill(armSelect, [...new Set(allSteps.map((step) => step.arm))]);
+  state.group = groupSelect.value;
+  state.arm = armSelect.value;
+  render();
+}
+
+function selectedSteps() {
+  return allSteps
+    .filter((step) => step.group === state.group && step.arm === state.arm)
+    .sort((a, b) => a.step - b.step);
+}
+
+function byStage(steps) {
+  const stages = [];
+  for (const step of steps) {
+    const last = stages[stages.length - 1];
+    if (last && last.stage === step.stage) {
+      last.removed += step.removed;
+      last.after = step.after;
+      last.criteria += 1;
+    } else {
+      stages.push({ ...step, name: step.stage, criteria: 1, isStage: step.kind !== "source" });
+    }
+  }
+  return stages;
+}
+
+function renderSummary(steps) {
+  const source = steps[0].before;
+  const final = steps[steps.length - 1].after;
+  const criteria = steps.filter((step) => step.kind !== "source");
+  const summary = document.getElementById("summary");
+  const headline = document.createElement("b");
+  headline.textContent = `${formatCount(source)} patients in the source, ${formatCount(final)} in the cohort (${formatShare(final, source)}).`;
+  if (criteria.length === 0) { summary.replaceChildren(headline); return; }
+  const largest = criteria.reduce((a, b) => (b.removed / b.before > a.removed / a.before ? b : a));
+  const largestAlone = criteria.reduce((a, b) => (removedAlone(b, source) > removedAlone(a, source) ? b : a));
+  summary.replaceChildren(
+    headline,
+    ` Largest step: "${largest.name}" removes ${formatShare(largest.removed, largest.before)} of the patients it starts with.`,
+    ` Applied alone, "${largestAlone.name}" would remove ${formatShare(removedAlone(largestAlone, source), source)} of the source.`);
+}
+
+function renderLegend() {
+  const entries = [["var(--kept)", "", "Left after the step"], ["var(--removed)", "", "Removed by the step"]];
+  if (state.view === "criterion") entries.push(["", "alone", "Left if only this criterion applied"]);
+  document.getElementById("legend").replaceChildren(...entries.map(([color, className, text]) => {
+    const entry = document.createElement("span");
+    const swatch = document.createElement("i");
+    swatch.className = className;
+    if (color) swatch.style.background = color;
+    entry.append(swatch, text);
+    return entry;
+  }));
+}
+
+function render() {
+  const steps = selectedSteps();
+  if (steps.length === 0) return;
+  renderSummary(steps);
+  renderLegend();
+
+  const source = steps[0].before;
+  const rows = state.view === "stage" ? byStage(steps) : steps;
+  layout = [];
+  let y = MARGIN.top;
+  let previousStage = null;
+  for (const row of rows) {
+    if (state.view === "criterion" && row.stage !== previousStage) {
+      layout.push({ header: row.stage, y, height: STAGE_ROW_HEIGHT });
+      y += STAGE_ROW_HEIGHT;
+      previousStage = row.stage;
+    }
+    layout.push({ row, y, height: ROW_HEIGHT });
+    y += ROW_HEIGHT;
+  }
+
+  const width = Math.max(plot.clientWidth, 760);
+  const height = y + MARGIN.bottom;
+  const plotRight = width - MARGIN.right;
+  const scaleX = (value) => MARGIN.left + (value / source) * (plotRight - MARGIN.left);
+
+  plot.setAttribute("viewBox", `0 0 ${width} ${height}`);
+  plot.setAttribute("height", height);
+  plot.replaceChildren();
+  hoverBand = svgElement("rect", { x: 0, width, height: ROW_HEIGHT, fill: "var(--hover-wash)", visibility: "hidden" }, plot);
+
+  for (const item of layout) {
+    if (item.header) {
+      svgElement("text", { x: 4, y: item.y + 18, class: "stage-label" }, plot).textContent = item.header.toUpperCase();
+      continue;
+    }
+    const { row } = item;
+    const center = item.y + ROW_HEIGHT / 2;
+    const barTop = center - BAR_HEIGHT / 2;
+    svgElement("text", { x: MARGIN.left - 12, y: center + 4, "text-anchor": "end", class: "row-label" }, plot).textContent = row.name;
+    svgElement("rect", { x: scaleX(row.after), width: Math.max(scaleX(row.before) - scaleX(row.after), 0), y: barTop, height: BAR_HEIGHT, fill: "var(--removed)" }, plot);
+    svgElement("rect", { x: MARGIN.left, width: scaleX(row.after) - MARGIN.left, y: barTop, height: BAR_HEIGHT, fill: "var(--kept)" }, plot);
+    const alone = state.view === "criterion" ? removedAlone(row, source) : null;
+    if (alone !== null) {
+      const x = scaleX(source - alone);
+      svgElement("line", { x1: x, x2: x, y1: barTop - 4, y2: barTop + BAR_HEIGHT + 4, stroke: "var(--text-primary)", "stroke-width": 2.5 }, plot);
+    }
+    const label = row.kind === "source"
+      ? formatCount(row.after)
+      : `−${formatCount(row.removed)}  (${formatShare(row.removed, row.before)})`;
+    svgElement("text", { x: plotRight + 10, y: center + 4, class: row.kind === "source" ? "row-label" : "removed-label" }, plot).textContent = label;
+  }
+}
+
+function showTooltip(item, clientX) {
+  const { row } = item;
+  const source = selectedSteps()[0].before;
+  hoverBand.setAttribute("y", item.y);
+  hoverBand.setAttribute("visibility", "visible");
+
+  const title = document.createElement("div");
+  title.className = "code";
+  title.textContent = row.name;
+  const subtitle = document.createElement("div");
+  subtitle.className = "name";
+  subtitle.textContent = row.isStage
+    ? `Stage with ${row.criteria} ${row.criteria === 1 ? "criterion" : "criteria"}`
+    : row.kind === "source" ? "Source population" : `${row.kind[0].toUpperCase()}${row.kind.slice(1)} criterion · ${row.stage}`;
+  const lines = [
+    ["Before", formatCount(row.before)],
+    ["Removed", `${formatCount(row.removed)} (${formatShare(row.removed, row.before)})`],
+    ["After", `${formatCount(row.after)} (${formatShare(row.after, source)} of source)`],
+  ];
+  const alone = row.isStage ? null : removedAlone(row, source);
+  if (alone !== null) {
+    lines.push(
+      ["Meet it in the source", formatCount(row.meetingSource)],
+      ["Removed if applied alone", `${formatCount(alone)} (${formatShare(alone, source)} of source)`]);
+  }
+  const details = document.createElement("dl");
+  details.style.gridTemplateColumns = "auto auto";
+  for (const [term, value] of lines) {
+    details.appendChild(document.createElement("dt")).textContent = term;
+    details.appendChild(document.createElement("dd")).textContent = value;
+  }
+  tooltip.replaceChildren(title, subtitle, details);
+  tooltip.hidden = false;
+  placeTooltipIn(card, tooltip, clientX, plot.getBoundingClientRect().top + item.y + ROW_HEIGHT / 2);
+}
+
+function hideTooltip() {
+  tooltip.hidden = true;
+  if (hoverBand) hoverBand.setAttribute("visibility", "hidden");
+}
+
+plot.addEventListener("pointermove", (event) => {
+  const pointerY = event.clientY - plot.getBoundingClientRect().top;
+  const item = layout.find((candidate) => candidate.row && pointerY >= candidate.y && pointerY < candidate.y + candidate.height);
+  if (item) showTooltip(item, event.clientX);
+  else hideTooltip();
+});
+plot.addEventListener("pointerleave", hideTooltip);
+
+function setView(view) {
+  state.view = view;
+  document.querySelectorAll(".view-toggle button").forEach((button) => {
+    button.setAttribute("aria-pressed", String(button.dataset.view === view));
+  });
+  hideTooltip();
+  render();
+}
+
+document.querySelectorAll(".view-toggle button").forEach((button) => {
+  button.addEventListener("click", () => setView(button.dataset.view));
+});
+groupSelect.addEventListener("change", () => { state.group = groupSelect.value; render(); });
+armSelect.addEventListener("change", () => { state.arm = armSelect.value; render(); });
+document.getElementById("own-file").addEventListener("change", (event) => loadOwnCsv(event, setData, loadStatus));
+
+setView(state.view);
+new ResizeObserver(render).observe(card);
+BonsaiCsv.load("data/cohort_flow.csv").then(setData).catch(() => {
+  loadStatus.textContent = "The example data did not load. Serve this folder with a web server, or load a file.";
+});
+</script>
+</body>
+</html>
