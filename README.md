@@ -2,7 +2,7 @@
 
 A frontend for [bonsai-causal](https://github.com/kirilklein/bonsai-causal), which estimates the effect of an exposure on outcomes from electronic health records.
 
-**Status:** the site shows the data contract and its three figures. All data is synthetic.
+**Status:** the site shows the data contract and three figures: covariate balance, propensity overlap and effect estimates. All data is synthetic.
 
 Live site: <https://kirilklein.github.io/bonsai-causal-frontend/>
 
@@ -16,7 +16,9 @@ Live site: <https://kirilklein.github.io/bonsai-causal-frontend/>
 | [`propensity.html`](propensity.html) | Mirrored histogram of `propensity_scores.csv`: exposed above, control below, raw or weighted. |
 | [`effects.html`](effects.html) | Forest and volcano plot of `effects.csv`. You can load your own file; it stays in the browser. |
 
-The contract is three aggregate tables in [`data/`](data): `effects.csv`, `covariates.csv` and `propensity_scores.csv`. bonsai-causal does not write them in this shape yet.
+The contract is the set of aggregate files in [`data/`](data): nine CSV tables and `run.json`. The outputs map lists each one with its columns. bonsai-causal does not write them in this shape yet.
+
+Seven of the files have no figure yet: `cohort_flow.csv`, `cohort_distributions.csv`, `outcome_counts.csv`, `calibration.csv`, `weight_distributions.csv`, `training_curves.csv` and `run.json`.
 
 Run it locally:
 
