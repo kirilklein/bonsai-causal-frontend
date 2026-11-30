@@ -17,7 +17,7 @@
   .summary { margin: 0; color: var(--text-secondary); max-width: 90ch; }
   .summary b { color: var(--text-primary); }
   .plot-scroll { overflow-x: auto; }
-  #plot { min-width: 760px; }
+  #plot { min-width: 860px; }
   .legend i { border-radius: 2px; }
   .legend i.alone { width: 3px; height: 14px; background: var(--text-primary); }
   .stage-label { fill: var(--text-secondary); font-size: 11px; font-weight: 600; letter-spacing: 0.09em; }
@@ -30,7 +30,7 @@
 <main>
   <header>
     <h1>Selection funnel</h1>
-    <p class="lede">How the cohort definition narrows the source population, from <a href="index.html#cohort-flow"><code>cohort_flow.csv</code></a>. Each bar is the patients left after one step. The example data is synthetic.</p>
+    <p class="lede">How the cohort definition narrows the source population, from <a href="index.html#cohort-flow"><code>cohort_flow.csv</code></a>. Each bar is the patients left after one step. Side by side, the two arms show whether a criterion removes more from one of them. The example data is synthetic.</p>
   </header>
 
   <div class="controls">
@@ -39,7 +39,7 @@
       <button type="button" data-view="stage">By stage</button>
     </div>
     <label>Group <select id="group"></select></label>
-    <label>Arm <select id="arm"></select></label>
+    <label>Arms <select id="arm"></select></label>
   </div>
 
   <p class="summary" id="summary"></p>
@@ -50,7 +50,7 @@
       <svg id="plot" role="img" aria-label="Funnel: patients left after each selection step"></svg>
     </div>
     <div class="tooltip" id="tooltip" hidden></div>
-    <p class="hint">The bar scale is the source population. The number on the right is what the step removes, as a count and as a share of the patients it started with. Hover a row for details.</p>
+    <p class="hint">Each bar is a share of the arm's own source population. The number at the end of a row is the share of patients that the step removes from those it started with. Hover a row for the counts.</p>
   </div>
 
   <p class="own-data">
@@ -65,10 +65,14 @@
 <script>
 const ROW_HEIGHT = 30;
 const STAGE_ROW_HEIGHT = 26;
+const ARM_HEADER_HEIGHT = 30;
 const BAR_HEIGHT = 16;
 const MARGIN = { top: 6, right: 150, bottom: 8, left: 330 };
+const BOTH_ARMS = "both";
+const CENTER_LABEL_WIDTH = 320;
+const OUTER_LABEL_WIDTH = 70;
 
-const state = { view: "criterion", group: null, arm: null };
+const state = { view: "criterion", group: null, arm: BOTH_ARMS };
 let allSteps = [];
 let layout = [];
 let hoverBand;
@@ -80,10 +84,6 @@ const groupSelect = document.getElementById("group");
 const armSelect = document.getElementById("arm");
 const loadStatus = document.getElementById("load-status");
 
-function formatCount(value) {
-  return value.toLocaleString("en");
-}
-
 function formatShare(part, whole) {
   return whole ? `${((part / whole) * 100).toFixed(1)}%` : "–";
 }
@@ -94,24 +94,39 @@ function removedAlone(step, source) {
   return null;
 }
 
+function armLabel(arm) {
+  return HISTOGRAM_ARMS.find(([key]) => key === arm)?.[1] ?? arm;
+}
+
+function armColor(arm) {
+  return HISTOGRAM_ARMS.find(([key]) => key === arm)?.[2] ?? "var(--kept)";
+}
+
 function setData(rows) {
   allSteps = rows.map((row) => ({
     group: row.group, arm: row.arm, step: Number(row.step), stage: row.stage,
-    name: row.criterion_name, kind: row.kind,
+    key: row.criterion, name: row.criterion_name, kind: row.kind,
     before: Number(row.n_before), removed: Number(row.n_removed), after: Number(row.n_after),
     meetingSource: Number(row.n_meeting_source),
   }));
-  const fill = (select, values) => select.replaceChildren(...values.map((value) => new Option(value, value)));
-  fill(groupSelect, [...new Set(allSteps.map((step) => step.group))]);
-  fill(armSelect, [...new Set(allSteps.map((step) => step.arm))]);
+  const groups = [...new Set(allSteps.map((step) => step.group))];
+  const arms = [...new Set(allSteps.map((step) => step.arm))];
+  groupSelect.replaceChildren(...groups.map((group) => new Option(group, group)));
+  armSelect.replaceChildren(
+    ...(arms.length === 2 ? [new Option("Both, side by side", BOTH_ARMS)] : []),
+    ...arms.map((arm) => new Option(armLabel(arm), arm)));
   state.group = groupSelect.value;
   state.arm = armSelect.value;
   render();
 }
 
-function selectedSteps() {
+function armsInData() {
+  return [...new Set(allSteps.filter((step) => step.group === state.group).map((step) => step.arm))];
+}
+
+function stepsFor(arm) {
   return allSteps
-    .filter((step) => step.group === state.group && step.arm === state.arm)
+    .filter((step) => step.group === state.group && step.arm === arm)
     .sort((a, b) => a.step - b.step);
 }
 
@@ -124,19 +139,29 @@ function byStage(steps) {
       last.after = step.after;
       last.criteria += 1;
     } else {
-      stages.push({ ...step, name: step.stage, criteria: 1, isStage: step.kind !== "source" });
+      stages.push({ ...step, key: step.stage, name: step.stage, criteria: 1, isStage: step.kind !== "source" });
     }
   }
   return stages;
 }
 
-function renderSummary(steps) {
+function rowsFor(arm) {
+  const steps = stepsFor(arm);
+  return state.view === "stage" ? byStage(steps) : steps;
+}
+
+function cohortSentence(steps) {
   const source = steps[0].before;
   const final = steps[steps.length - 1].after;
+  return `${formatCount(source)} patients in the source, ${formatCount(final)} in the cohort (${formatShare(final, source)}).`;
+}
+
+function renderSingleSummary(steps) {
+  const source = steps[0].before;
   const criteria = steps.filter((step) => step.kind !== "source");
   const summary = document.getElementById("summary");
   const headline = document.createElement("b");
-  headline.textContent = `${formatCount(source)} patients in the source, ${formatCount(final)} in the cohort (${formatShare(final, source)}).`;
+  headline.textContent = cohortSentence(steps);
   if (criteria.length === 0) { summary.replaceChildren(headline); return; }
   const largest = criteria.reduce((a, b) => (b.removed / b.before > a.removed / a.before ? b : a));
   const largestAlone = criteria.reduce((a, b) => (removedAlone(b, source) > removedAlone(a, source) ? b : a));
@@ -146,8 +171,29 @@ function renderSummary(steps) {
     ` Applied alone, "${largestAlone.name}" would remove ${formatShare(removedAlone(largestAlone, source), source)} of the source.`);
 }
 
-function renderLegend() {
-  const entries = [["var(--kept)", "", "Left after the step"], ["var(--removed)", "", "Removed by the step"]];
+function renderBothSummary(arms, pairs) {
+  const summary = document.getElementById("summary");
+  const parts = arms.flatMap((arm) => {
+    const label = document.createElement("b");
+    label.textContent = `${armLabel(arm)}: `;
+    return [label, `${cohortSentence(stepsFor(arm))} `];
+  });
+  const removedShare = (row) => row.removed / row.before;
+  const comparable = pairs.filter((pair) => arms.every((arm) => pair[arm] && pair[arm].kind !== "source"));
+  if (comparable.length) {
+    const gap = (pair) => Math.abs(removedShare(pair[arms[0]]) - removedShare(pair[arms[1]]));
+    const widest = comparable.reduce((a, b) => (gap(b) > gap(a) ? b : a));
+    parts.push(`Largest difference between the arms: "${widest.name}" removes ${
+      arms.map((arm) => `${formatShare(widest[arm].removed, widest[arm].before)} of ${armLabel(arm).toLowerCase()}`).join(" and ")}.`);
+  }
+  summary.replaceChildren(...parts);
+}
+
+function renderLegend(arms) {
+  const entries = arms.length === 2
+    ? arms.map((arm) => [armColor(arm), "", `${armLabel(arm)}, left after the step`])
+    : [["var(--kept)", "", "Left after the step"]];
+  entries.push(["var(--removed)", "", "Removed by the step"]);
   if (state.view === "criterion") entries.push(["", "alone", "Left if only this criterion applied"]);
   document.getElementById("legend").replaceChildren(...entries.map(([color, className, text]) => {
     const entry = document.createElement("span");
@@ -159,16 +205,10 @@ function renderLegend() {
   }));
 }
 
-function render() {
-  const steps = selectedSteps();
-  if (steps.length === 0) return;
-  renderSummary(steps);
-  renderLegend();
-
-  const source = steps[0].before;
-  const rows = state.view === "stage" ? byStage(steps) : steps;
+// Lays the rows out top to bottom, with a header row before each new stage in the criterion view.
+function buildLayout(rows, top) {
   layout = [];
-  let y = MARGIN.top;
+  let y = top;
   let previousStage = null;
   for (const row of rows) {
     if (state.view === "criterion" && row.stage !== previousStage) {
@@ -179,16 +219,46 @@ function render() {
     layout.push({ row, y, height: ROW_HEIGHT });
     y += ROW_HEIGHT;
   }
+  return y + MARGIN.bottom;
+}
 
-  const width = Math.max(plot.clientWidth, 760);
-  const height = y + MARGIN.bottom;
-  const plotRight = width - MARGIN.right;
-  const scaleX = (value) => MARGIN.left + (value / source) * (plotRight - MARGIN.left);
-
+function startPlot(width, height) {
   plot.setAttribute("viewBox", `0 0 ${width} ${height}`);
   plot.setAttribute("height", height);
   plot.replaceChildren();
   hoverBand = svgElement("rect", { x: 0, width, height: ROW_HEIGHT, fill: "var(--hover-wash)", visibility: "hidden" }, plot);
+}
+
+function removedText(row) {
+  return row.kind === "source" ? formatCount(row.after) : `−${formatShare(row.removed, row.before)}`;
+}
+
+// Draws one arm's bar for one row. direction is 1 for a bar that grows to the right, -1 to the left.
+function drawBar(row, source, origin, direction, span, center, color) {
+  const x = (patients) => origin + direction * (patients / source) * span;
+  const rect = (from, to, fill) => svgElement("rect", {
+    x: Math.min(x(from), x(to)), width: Math.abs(x(to) - x(from)), y: center - BAR_HEIGHT / 2, height: BAR_HEIGHT, fill,
+  }, plot);
+  rect(row.after, row.before, "var(--removed)");
+  rect(0, row.after, color);
+  const alone = state.view === "criterion" ? removedAlone(row, source) : null;
+  if (alone !== null) {
+    svgElement("line", {
+      x1: x(source - alone), x2: x(source - alone), y1: center - BAR_HEIGHT / 2 - 4, y2: center + BAR_HEIGHT / 2 + 4,
+      stroke: "var(--text-primary)", "stroke-width": 2.5,
+    }, plot);
+  }
+}
+
+function renderSingle(arm) {
+  const steps = stepsFor(arm);
+  if (steps.length === 0) return;
+  renderSingleSummary(steps);
+  renderLegend([arm]);
+  const source = steps[0].before;
+  const width = Math.max(plot.clientWidth, 760);
+  const plotRight = width - MARGIN.right;
+  startPlot(width, buildLayout(rowsFor(arm), MARGIN.top));
 
   for (const item of layout) {
     if (item.header) {
@@ -197,36 +267,71 @@ function render() {
     }
     const { row } = item;
     const center = item.y + ROW_HEIGHT / 2;
-    const barTop = center - BAR_HEIGHT / 2;
     svgElement("text", { x: MARGIN.left - 12, y: center + 4, "text-anchor": "end", class: "row-label" }, plot).textContent = row.name;
-    svgElement("rect", { x: scaleX(row.after), width: Math.max(scaleX(row.before) - scaleX(row.after), 0), y: barTop, height: BAR_HEIGHT, fill: "var(--removed)" }, plot);
-    svgElement("rect", { x: MARGIN.left, width: scaleX(row.after) - MARGIN.left, y: barTop, height: BAR_HEIGHT, fill: "var(--kept)" }, plot);
-    const alone = state.view === "criterion" ? removedAlone(row, source) : null;
-    if (alone !== null) {
-      const x = scaleX(source - alone);
-      svgElement("line", { x1: x, x2: x, y1: barTop - 4, y2: barTop + BAR_HEIGHT + 4, stroke: "var(--text-primary)", "stroke-width": 2.5 }, plot);
-    }
-    const label = row.kind === "source"
-      ? formatCount(row.after)
-      : `−${formatCount(row.removed)}  (${formatShare(row.removed, row.before)})`;
+    drawBar(row, source, MARGIN.left, 1, plotRight - MARGIN.left, center, "var(--kept)");
+    const label = row.kind === "source" ? formatCount(row.after) : `−${formatCount(row.removed)}  (${formatShare(row.removed, row.before)})`;
     svgElement("text", { x: plotRight + 10, y: center + 4, class: row.kind === "source" ? "row-label" : "removed-label" }, plot).textContent = label;
   }
 }
 
-function showTooltip(item, clientX) {
-  const { row } = item;
-  const source = selectedSteps()[0].before;
-  hoverBand.setAttribute("y", item.y);
-  hoverBand.setAttribute("visibility", "visible");
+function renderBoth(arms) {
+  const sides = Object.fromEntries(arms.map((arm) => [arm, rowsFor(arm)]));
+  const spine = sides[arms[0]].length ? sides[arms[0]] : sides[arms[1]];
+  if (spine.length === 0) return;
+  const pairs = spine.map((row) => ({
+    ...row,
+    ...Object.fromEntries(arms.map((arm) => [arm, sides[arm].find((candidate) => candidate.key === row.key) ?? null])),
+  }));
+  renderBothSummary(arms, pairs);
+  renderLegend(arms);
 
-  const title = document.createElement("div");
-  title.className = "code";
-  title.textContent = row.name;
-  const subtitle = document.createElement("div");
-  subtitle.className = "name";
-  subtitle.textContent = row.isStage
-    ? `Stage with ${row.criteria} ${row.criteria === 1 ? "criterion" : "criteria"}`
-    : row.kind === "source" ? "Source population" : `${row.kind[0].toUpperCase()}${row.kind.slice(1)} criterion · ${row.stage}`;
+  const width = Math.max(plot.clientWidth, 860);
+  const center = width / 2;
+  const span = center - CENTER_LABEL_WIDTH / 2 - OUTER_LABEL_WIDTH;
+  const origins = { [arms[0]]: center - CENTER_LABEL_WIDTH / 2, [arms[1]]: center + CENTER_LABEL_WIDTH / 2 };
+  const directions = { [arms[0]]: -1, [arms[1]]: 1 };
+  const sources = Object.fromEntries(arms.map((arm) => [arm, stepsFor(arm)[0].before]));
+  startPlot(width, buildLayout(pairs, MARGIN.top + ARM_HEADER_HEIGHT));
+
+  for (const arm of arms) {
+    svgElement("text", {
+      x: origins[arm] + directions[arm] * span / 2, y: MARGIN.top + 16, "text-anchor": "middle", class: "row-label arm-label",
+    }, plot).textContent = `${armLabel(arm)} · share of its ${formatCount(sources[arm])} source patients`;
+  }
+  for (const item of layout) {
+    const rowCenter = item.y + ROW_HEIGHT / 2;
+    if (item.header) {
+      svgElement("text", { x: center, y: item.y + 18, "text-anchor": "middle", class: "stage-label" }, plot).textContent = item.header.toUpperCase();
+      continue;
+    }
+    svgElement("text", { x: center, y: rowCenter + 4, "text-anchor": "middle", class: "row-label" }, plot).textContent = item.row.name;
+    for (const arm of arms) {
+      const row = item.row[arm];
+      if (!row) continue;
+      drawBar(row, sources[arm], origins[arm], directions[arm], span, rowCenter, armColor(arm));
+      svgElement("text", {
+        x: origins[arm] + directions[arm] * (span + 8), y: rowCenter + 4,
+        "text-anchor": directions[arm] < 0 ? "end" : "start", class: row.kind === "source" ? "row-label" : "removed-label",
+      }, plot).textContent = removedText(row);
+    }
+  }
+}
+
+function render() {
+  const arms = armsInData();
+  if (arms.length === 0) return;
+  if (state.arm === BOTH_ARMS && arms.length === 2) renderBoth(arms);
+  else renderSingle(state.arm === BOTH_ARMS ? arms[0] : state.arm);
+}
+
+function rowSubtitle(row) {
+  if (row.isStage) return `Stage with ${row.criteria} ${row.criteria === 1 ? "criterion" : "criteria"}`;
+  if (row.kind === "source") return "Source population";
+  return `${row.kind[0].toUpperCase()}${row.kind.slice(1)} criterion · ${row.stage}`;
+}
+
+// Tooltip lines for one arm's row: [term, text]
+function rowLines(row, source) {
   const lines = [
     ["Before", formatCount(row.before)],
     ["Removed", `${formatCount(row.removed)} (${formatShare(row.removed, row.before)})`],
@@ -238,12 +343,40 @@ function showTooltip(item, clientX) {
       ["Meet it in the source", formatCount(row.meetingSource)],
       ["Removed if applied alone", `${formatCount(alone)} (${formatShare(alone, source)} of source)`]);
   }
+  return lines;
+}
+
+function showTooltip(item, clientX) {
+  hoverBand.setAttribute("y", item.y);
+  hoverBand.setAttribute("visibility", "visible");
+  const arms = armsInData();
+  const sideBySide = state.arm === BOTH_ARMS && arms.length === 2;
+  const shown = sideBySide ? arms.filter((arm) => item.row[arm]) : [null];
+  const columns = shown.map((arm) => {
+    const row = arm ? item.row[arm] : item.row;
+    return rowLines(row, stepsFor(arm ?? row.arm)[0].before);
+  });
+
+  const title = document.createElement("div");
+  title.className = "code";
+  title.textContent = item.row.name;
+  const subtitle = document.createElement("div");
+  subtitle.className = "name";
+  subtitle.textContent = rowSubtitle(item.row);
   const details = document.createElement("dl");
-  details.style.gridTemplateColumns = "auto auto";
-  for (const [term, value] of lines) {
-    details.appendChild(document.createElement("dt")).textContent = term;
-    details.appendChild(document.createElement("dd")).textContent = value;
+  details.style.gridTemplateColumns = `repeat(${columns.length + 1}, auto)`;
+  if (sideBySide) {
+    details.appendChild(document.createElement("dt"));
+    for (const arm of shown) {
+      const header = details.appendChild(document.createElement("dd"));
+      header.className = "cohort";
+      header.textContent = armLabel(arm);
+    }
   }
+  columns[0].forEach(([term], index) => {
+    details.appendChild(document.createElement("dt")).textContent = term;
+    for (const column of columns) details.appendChild(document.createElement("dd")).textContent = column[index]?.[1] ?? "–";
+  });
   tooltip.replaceChildren(title, subtitle, details);
   tooltip.hidden = false;
   placeTooltipIn(card, tooltip, clientX, plot.getBoundingClientRect().top + item.y + ROW_HEIGHT / 2);
@@ -275,7 +408,7 @@ document.querySelectorAll(".view-toggle button").forEach((button) => {
   button.addEventListener("click", () => setView(button.dataset.view));
 });
 groupSelect.addEventListener("change", () => { state.group = groupSelect.value; render(); });
-armSelect.addEventListener("change", () => { state.arm = armSelect.value; render(); });
+armSelect.addEventListener("change", () => { state.arm = armSelect.value; hideTooltip(); render(); });
 document.getElementById("own-file").addEventListener("change", (event) => loadOwnCsv(event, setData, loadStatus));
 
 setView(state.view);
