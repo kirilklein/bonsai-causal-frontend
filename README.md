@@ -12,7 +12,7 @@ Live site: <https://kirilklein.github.io/bonsai-causal-frontend/>
 |---|---|
 | [`overview.html`](overview.html) | What goes into bonsai-causal and what comes out. |
 | [`index.html`](index.html) | The two stages, the three CSV files they write, and the figure each file feeds. Open a file to see its columns and example rows. |
-| [`funnel.html`](funnel.html) | Selection funnel from `cohort_flow.csv`: patients left after each criterion, by criterion or by stage. |
+| [`funnel.html`](funnel.html) | Selection funnel from `cohort_flow.csv`: patients left after each criterion, by criterion or by stage, with the two arms side by side. |
 | [`cohort.html`](cohort.html) | Age, index date and follow-up time from `cohort_distributions.csv`, exposed against control, with a follow-up coverage curve. |
 | [`events.html`](events.html) | Crude event rate per outcome and arm from `outcome_counts.csv`. Marks outcomes with few events. |
 | [`calibration.html`](calibration.html) | Reliability diagram from `calibration.csv`, raw against calibrated, with the calibration error of every target. |
